@@ -1,0 +1,20 @@
+[
+  {
+    "_id": {
+      "$oid": "672010000000000000000001"
+    },
+    "name": "English 6",
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672010000000000000000002"
+    },
+    "name": "Filipino 6",
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  }
+]

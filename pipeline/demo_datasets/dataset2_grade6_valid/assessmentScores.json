@@ -1,0 +1,1352 @@
+[
+  {
+    "_id": {
+      "$oid": "672040000000000000000001"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000001"
+    },
+    "score": 19,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000002"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000001"
+    },
+    "score": 17,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000003"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000001"
+    },
+    "score": 16,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000004"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000002"
+    },
+    "score": 47,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000005"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000002"
+    },
+    "score": 42,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000006"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000002"
+    },
+    "score": 40,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000007"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000003"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000008"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000003"
+    },
+    "score": 25,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000009"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000003"
+    },
+    "score": 24,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000000a"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000004"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000000b"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000004"
+    },
+    "score": 25,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000000c"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000004"
+    },
+    "score": 24,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000000d"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000005"
+    },
+    "score": 47,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000000e"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000005"
+    },
+    "score": 42,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000000f"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000005"
+    },
+    "score": 40,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000010"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000006"
+    },
+    "score": 19,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000011"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000006"
+    },
+    "score": 17,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000012"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000006"
+    },
+    "score": 16,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000013"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000007"
+    },
+    "score": 48,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000014"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000007"
+    },
+    "score": 43,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000015"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000007"
+    },
+    "score": 41,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000016"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000008"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000017"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000008"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000018"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000008"
+    },
+    "score": 25,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000019"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000009"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000001a"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000009"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000001b"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000009"
+    },
+    "score": 25,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000001c"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000a"
+    },
+    "score": 48,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000001d"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000a"
+    },
+    "score": 43,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000001e"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000a"
+    },
+    "score": 41,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000001f"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000b"
+    },
+    "score": 19,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000020"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000b"
+    },
+    "score": 18,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000021"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000b"
+    },
+    "score": 17,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000022"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000c"
+    },
+    "score": 48,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000023"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000c"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000024"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000c"
+    },
+    "score": 42,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000025"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000d"
+    },
+    "score": 29,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000026"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000d"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000027"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000d"
+    },
+    "score": 25,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000028"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000e"
+    },
+    "score": 29,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000029"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000e"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000002a"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000e"
+    },
+    "score": 25,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000002b"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000f"
+    },
+    "score": 48,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000002c"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000f"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000002d"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000000f"
+    },
+    "score": 42,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000002e"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000010"
+    },
+    "score": 19,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000002f"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000010"
+    },
+    "score": 17,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000030"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000010"
+    },
+    "score": 17,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000031"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000011"
+    },
+    "score": 46,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000032"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000011"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000033"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000011"
+    },
+    "score": 42,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000034"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000012"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000035"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000012"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000036"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000012"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000037"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000013"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000038"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000013"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000039"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000013"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000003a"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000014"
+    },
+    "score": 46,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000003b"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000014"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000003c"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000014"
+    },
+    "score": 42,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000003d"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000015"
+    },
+    "score": 19,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000003e"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000015"
+    },
+    "score": 18,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000003f"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000015"
+    },
+    "score": 17,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000040"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000016"
+    },
+    "score": 47,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000041"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000016"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000042"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000016"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000043"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000017"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000044"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000017"
+    },
+    "score": 27,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000045"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000017"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000046"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000018"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000047"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000018"
+    },
+    "score": 27,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000048"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000018"
+    },
+    "score": 26,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000049"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000019"
+    },
+    "score": 47,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000004a"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000019"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000004b"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "672030000000000000000019"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000004c"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001a"
+    },
+    "score": 19,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000004d"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001a"
+    },
+    "score": 18,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000004e"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001a"
+    },
+    "score": 18,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000004f"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001b"
+    },
+    "score": 48,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000050"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001b"
+    },
+    "score": 46,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000051"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001b"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000052"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001c"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000053"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001c"
+    },
+    "score": 27,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000054"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001c"
+    },
+    "score": 27,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000055"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001d"
+    },
+    "score": 28,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000056"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001d"
+    },
+    "score": 27,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000057"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001d"
+    },
+    "score": 27,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000058"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000001"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001e"
+    },
+    "score": 48,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672040000000000000000059"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000002"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001e"
+    },
+    "score": 46,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67204000000000000000005a"
+    },
+    "studentId": {
+      "$oid": "672020000000000000000003"
+    },
+    "assessmentId": {
+      "$oid": "67203000000000000000001e"
+    },
+    "score": 44,
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  }
+]

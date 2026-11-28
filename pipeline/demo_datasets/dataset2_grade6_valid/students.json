@@ -1,0 +1,65 @@
+[
+  {
+    "_id": {
+      "$oid": "672020000000000000000001"
+    },
+    "name": "  Sofia Mendoza  ",
+    "grade": 6,
+    "sectionId": {
+      "$oid": "672000000000000000000001"
+    },
+    "subjectIds": [
+      {
+        "$oid": "672010000000000000000001"
+      },
+      {
+        "$oid": "672010000000000000000002"
+      }
+    ],
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672020000000000000000002"
+    },
+    "name": "Lucas Villanueva",
+    "grade": 6,
+    "sectionId": {
+      "$oid": "672000000000000000000001"
+    },
+    "subjectIds": [
+      {
+        "$oid": "672010000000000000000001"
+      },
+      {
+        "$oid": "672010000000000000000002"
+      }
+    ],
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672020000000000000000003"
+    },
+    "name": "Andrea Bautista",
+    "grade": 6,
+    "sectionId": {
+      "$oid": "672000000000000000000001"
+    },
+    "subjectIds": [
+      {
+        "$oid": "672010000000000000000001"
+      },
+      {
+        "$oid": "672010000000000000000002"
+      }
+    ],
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  }
+]

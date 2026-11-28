@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dataset 1 (Grade 4 - Sampaguita) — Successful ETL</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 28px 32px;
+  line-height: 1.45;
+}
+.container { max-width: 1280px; margin: 0 auto; }
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+}
+.title { font-size: 24px; font-weight: 700; color: #f8fafc; }
+.subtitle { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+.badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.badge-success { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+.badge-failed { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+.badge-info { background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.card h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.kpi {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.kpi-label { font-size: 11px; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.04em; }
+.kpi-val { font-size: 18px; font-weight: 700; color: #f8fafc; margin-top: 4px; }
+.kpi-val.ok { color: #34d399; }
+.kpi-val.err { color: #f87171; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #334155; }
+th { background: #0f172a; color: #94a3b8; font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
+tr:hover td { background: #263348; }
+pre.term {
+  background: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+.err-line { color: #f87171; font-weight: 600; }
+.ok-line { color: #34d399; font-weight: 600; }
+.pill-err { display: inline-block; background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-family: monospace; }
+.pill-ok { display: inline-block; background: #052e16; color: #86efac; border: 1px solid #16a34a; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-family: monospace; }
+.meta-note { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Dataset 1 (Grade 4 - Sampaguita) — Successful ETL</div>
+      <div class="subtitle">Dataset: dataset1_grade4_valid | Transformation Run: TRN_20261127_045655_7b62d3c2</div>
+    </div>
+    <div class="badge badge-success">ETL SUCCESS · APPROVED</div>
+  </div>
+  
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Extraction Run ID</div><div class="kpi-val">EXT_20261127_DS1_OK</div></div>
+      <div class="kpi"><div class="kpi-label">Acceptance Decision</div><div class="kpi-val ok">APPROVED</div></div>
+      <div class="kpi"><div class="kpi-label">Pipeline Action</div><div class="kpi-val ok">PROCEED_TO_LOAD</div></div>
+      <div class="kpi"><div class="kpi-label">Term Grades Loaded</div><div class="kpi-val ok">18 rows</div></div>
+    </div>
+    <div class="card">
+      <h2>Transformed Student Subject Summary (Successfully Processed)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Student Name</th><th>Class</th><th>Subject</th>
+            <th>Term 1</th><th>Term 2</th><th>Term 3</th><th>Avg Initial Grade</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td>Juan Dela Cruz</td>
+          <td>Grade 4 - Sampaguita</td>
+          <td>Mathematics 4</td>
+          <td>88.16</td>
+          <td>90.0</td>
+          <td>91.84</td>
+          <td><strong>90.0</strong></td>
+          <td><span class="pill-ok">AWAITING_TRANSMUTATION</span></td>
+        </tr>
+        <tr>
+          <td>Juan Dela Cruz</td>
+          <td>Grade 4 - Sampaguita</td>
+          <td>Science 4</td>
+          <td>91.24</td>
+          <td>92.84</td>
+          <td>95.32</td>
+          <td><strong>93.13</strong></td>
+          <td><span class="pill-ok">AWAITING_TRANSMUTATION</span></td>
+        </tr>
+        <tr>
+          <td>Maria Santos</td>
+          <td>Grade 4 - Sampaguita</td>
+          <td>Mathematics 4</td>
+          <td>91.84</td>
+          <td>92.84</td>
+          <td>94.08</td>
+          <td><strong>92.92</strong></td>
+          <td><span class="pill-ok">AWAITING_TRANSMUTATION</span></td>
+        </tr>
+        <tr>
+          <td>Maria Santos</td>
+          <td>Grade 4 - Sampaguita</td>
+          <td>Science 4</td>
+          <td>90.0</td>
+          <td>91.24</td>
+          <td>91.84</td>
+          <td><strong>91.03</strong></td>
+          <td><span class="pill-ok">AWAITING_TRANSMUTATION</span></td>
+        </tr>
+        <tr>
+          <td>Miguel Reyes</td>
+          <td>Grade 4 - Sampaguita</td>
+          <td>Mathematics 4</td>
+          <td>78.16</td>
+          <td>80.0</td>
+          <td>84.08</td>
+          <td><strong>80.75</strong></td>
+          <td><span class="pill-ok">AWAITING_TRANSMUTATION</span></td>
+        </tr>
+        <tr>
+          <td>Miguel Reyes</td>
+          <td>Grade 4 - Sampaguita</td>
+          <td>Science 4</td>
+          <td>81.84</td>
+          <td>84.68</td>
+          <td>88.16</td>
+          <td><strong>84.89</strong></td>
+          <td><span class="pill-ok">AWAITING_TRANSMUTATION</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Sample Term-Level Component Breakdown (Written Work 20% | Perf Task 50% | Summative 30%)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th><th>Subject</th><th>Term</th>
+            <th>WW %</th><th>PT %</th><th>Summative %</th><th>Initial Grade</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td>Juan Dela Cruz</td>
+          <td>Mathematics 4</td>
+          <td>Term 1</td>
+          <td>90.0%</td>
+          <td>88.0%</td>
+          <td>87.2%</td>
+          <td><strong>88.16</strong></td>
+          <td><span class="pill-ok">COMPLETE</span></td>
+        </tr>
+        <tr>
+          <td>Juan Dela Cruz</td>
+          <td>Mathematics 4</td>
+          <td>Term 2</td>
+          <td>90.0%</td>
+          <td>90.0%</td>
+          <td>90.0%</td>
+          <td><strong>90.0</strong></td>
+          <td><span class="pill-ok">COMPLETE</span></td>
+        </tr>
+        <tr>
+          <td>Juan Dela Cruz</td>
+          <td>Mathematics 4</td>
+          <td>Term 3</td>
+          <td>90.0%</td>
+          <td>92.0%</td>
+          <td>92.8%</td>
+          <td><strong>91.84</strong></td>
+          <td><span class="pill-ok">COMPLETE</span></td>
+        </tr>
+        <tr>
+          <td>Juan Dela Cruz</td>
+          <td>Science 4</td>
+          <td>Term 1</td>
+          <td>90.0%</td>
+          <td>92.0%</td>
+          <td>90.8%</td>
+          <td><strong>91.24</strong></td>
+          <td><span class="pill-ok">COMPLETE</span></td>
+        </tr>
+        <tr>
+          <td>Juan Dela Cruz</td>
+          <td>Science 4</td>
+          <td>Term 2</td>
+          <td>95.0%</td>
+          <td>92.0%</td>
+          <td>92.8%</td>
+          <td><strong>92.84</strong></td>
+          <td><span class="pill-ok">COMPLETE</span></td>
+        </tr>
+        <tr>
+          <td>Juan Dela Cruz</td>
+          <td>Science 4</td>
+          <td>Term 3</td>
+          <td>95.0%</td>
+          <td>96.0%</td>
+          <td>94.4%</td>
+          <td><strong>95.32</strong></td>
+          <td><span class="pill-ok">COMPLETE</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Captured ETL Pipeline Execution Output</h2>
+      <pre class="term">--- [1_EXTRACTION] ---
+students: read=3, saved=3, flagged=0, status=SUCCESS
+sections: read=1, saved=1, flagged=0, status=SUCCESS
+subjects: read=2, saved=2, flagged=0, status=SUCCESS
+assessments: read=30, saved=30, flagged=0, status=SUCCESS
+assessmentScores: read=90, saved=90, flagged=0, status=SUCCESS
+Extraction Summary Status: SUCCESS (Run ID: EXT_20261127_DS1_OK)
+--- [2_HANDOVER_INPUT] ---
+Extraction handover verified.
+Extraction run ID: EXT_20261127_DS1_OK
+students: 3 records
+sections: 1 records
+subjects: 2 records
+assessments: 30 records
+assessmentScores: 90 records
+Total records received: 126
+Input batch is ready for transformation.
+--- [3_DATA_PROFILING] ---
+Profiling completed.
+Extraction run: EXT_20261127_DS1_OK
+Issue categories found: 0
+Report saved to: C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\profiling\data_quality_issues.csv
+No issues were detected by the checks in this script.
+--- [4_DATA_CLEANING] ---
+Data cleaning completed.
+sections: input=1, clean=1, rejected=0
+subjects: input=2, clean=2, rejected=0
+students: input=3, clean=3, rejected=0
+assessments: input=30, clean=30, rejected=0
+assessmentScores: input=90, clean=90, rejected=0
+Clean files saved in: C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\cleaned
+Rejected records logged in: C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\logs\rejected_records.jsonl
+--- [6_TRANSFORMATION_VALIDATION] ---
+TRANSFORMATION VALIDATION SUMMARY
+---------------------------------
+Overall Status: SUCCESS
+Checks Passed: 12
+Checks Failed: 0
+Critical Failures: 0
+Warnings: 0
+Validation Log: C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\logs\transformation_validation_logs.jsonl
+--- [8_LOAD_STORAGE] ---
+[LOAD SUCCESS] Dataset &#x27;dataset1_grade4_valid&#x27; (Run ID: TRN_20261127_045655_7b62d3c2) loaded successfully.
+  - CSV (Term Grades):     C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\storage\csv\dataset1_grade4_valid_term_grade_results.csv (18 rows)
+  - CSV (Student Summary): C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\storage\csv\dataset1_grade4_valid_student_subject_results.csv (6 rows)
+  - SQLite Warehouse DB:   C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\storage\edulite_warehouse.db
+    * term_grade_results total rows in DB:      18
+    * student_su
+... (truncated for display)</pre>
+    </div>
+    
+</div>
+</body>
+</html>

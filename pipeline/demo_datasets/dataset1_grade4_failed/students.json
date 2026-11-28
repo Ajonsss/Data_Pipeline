@@ -1,0 +1,86 @@
+[
+  {
+    "_id": {
+      "$oid": "671020000000000000000001"
+    },
+    "name": null,
+    "grade": 4,
+    "sectionId": {
+      "$oid": "671000000000000000000001"
+    },
+    "subjectIds": [
+      {
+        "$oid": "671010000000000000000001"
+      },
+      {
+        "$oid": "671010000000000000000002"
+      }
+    ],
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671020000000000000000002"
+    },
+    "name": "Maria Santos",
+    "grade": 4,
+    "sectionId": {
+      "$oid": "671000000000000000000001"
+    },
+    "subjectIds": [
+      {
+        "$oid": "671010000000000000000001"
+      },
+      {
+        "$oid": "671010000000000000000002"
+      }
+    ],
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671020000000000000000003"
+    },
+    "name": "Miguel Reyes",
+    "grade": 4,
+    "sectionId": {
+      "$oid": "6710ffffffffffffffffffff"
+    },
+    "subjectIds": [
+      {
+        "$oid": "671010000000000000000001"
+      },
+      {
+        "$oid": "671010000000000000000002"
+      }
+    ],
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671020000000000000000002"
+    },
+    "name": "Maria Santos",
+    "grade": 4,
+    "sectionId": {
+      "$oid": "671000000000000000000001"
+    },
+    "subjectIds": [
+      {
+        "$oid": "671010000000000000000001"
+      },
+      {
+        "$oid": "671010000000000000000002"
+      }
+    ],
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  }
+]

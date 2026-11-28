@@ -1,0 +1,282 @@
+{
+  "info": {
+    "name": "EduLITE Interactive Postman ETL (100% Local-Safe)",
+    "description": "Send any JSON dataset directly in Postman Body to POST /etl/run and see instant SUCCESS / FAILED status, stage breakdown, errors, and local CSV + SQLite storage. Zero writes to MongoDB Atlas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Reset Local Warehouse (Clean Slate)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Local storage cleared', () => pm.expect(pm.response.json().status).to.eql('OK'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/storage/reset",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "storage",
+            "reset"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Dataset 1 (Grade 4) \u2014 SUCCESSFUL ETL (Editable JSON Body)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('ETL Status is SUCCESS & Atlas untouched', () => {",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.status).to.eql('SUCCESS');",
+              "    pm.expect(res.mongodb_atlas_modified).to.eql(false);",
+              "    pm.expect(res.stage_status['7_acceptance']).to.include('APPROVED');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dataset_name\": \"dataset1_grade4_math_valid\",\n  \"sections\": [\n    {\n      \"_id\": \"sec-4-sampaguita\",\n      \"name\": \"Sampaguita\"\n    }\n  ],\n  \"subjects\": [\n    {\n      \"_id\": \"sub-math4\",\n      \"name\": \"Mathematics 4\",\n      \"ownerId\": \"teacher-01\"\n    }\n  ],\n  \"students\": [\n    {\n      \"_id\": \"stu-juan\",\n      \"name\": \"Juan Dela Cruz\",\n      \"grade\": 4,\n      \"sectionId\": \"sec-4-sampaguita\",\n      \"subjectIds\": [\n        \"sub-math4\"\n      ],\n      \"ownerId\": \"teacher-01\"\n    }\n  ],\n  \"assessments\": [\n    {\n      \"_id\": \"sub-math4-t1-ww\",\n      \"name\": \"Mathematics 4 T1 Written Work\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t1-pt\",\n      \"name\": \"Mathematics 4 T1 Performance Task\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t1-st1\",\n      \"name\": \"Mathematics 4 T1 Summative Test 1\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t1-st2\",\n      \"name\": \"Mathematics 4 T1 Summative Test 2\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-math4-t1-te\",\n      \"name\": \"Mathematics 4 T1 Term Exam\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t2-ww\",\n      \"name\": \"Mathematics 4 T2 Written Work\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t2-pt\",\n      \"name\": \"Mathematics 4 T2 Performance Task\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t2-st1\",\n      \"name\": \"Mathematics 4 T2 Summative Test 1\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t2-st2\",\n      \"name\": \"Mathematics 4 T2 Summative Test 2\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-math4-t2-te\",\n      \"name\": \"Mathematics 4 T2 Term Exam\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t3-ww\",\n      \"name\": \"Mathematics 4 T3 Written Work\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t3-pt\",\n      \"name\": \"Mathematics 4 T3 Performance Task\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t3-st1\",\n      \"name\": \"Mathematics 4 T3 Summative Test 1\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t3-st2\",\n      \"name\": \"Mathematics 4 T3 Summative Test 2\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-math4-t3-te\",\n      \"name\": \"Mathematics 4 T3 Term Exam\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    }\n  ],\n  \"assessmentScores\": [\n    {\n      \"_id\": \"sc-stu-juan-t1-ww\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-ww\",\n      \"score\": 18,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t1-pt\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-pt\",\n      \"score\": 44,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t1-st1\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-st1\",\n      \"score\": 26,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t1-st2\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-st2\",\n      \"score\": 27,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t1-te\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-te\",\n      \"score\": 45,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-ww\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-ww\",\n      \"score\": 19,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-pt\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-pt\",\n      \"score\": 46,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-st1\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-st1\",\n      \"score\": 27,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-st2\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-st2\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-te\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-te\",\n      \"score\": 46,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-ww\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-ww\",\n      \"score\": 20,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-pt\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-pt\",\n      \"score\": 48,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-st1\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-st1\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-st2\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-st2\",\n      \"score\": 29,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-te\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-te\",\n      \"score\": 48,\n      \"ownerId\": \"teacher-01\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/etl/run",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "etl",
+            "run"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Dataset 1 (Grade 4) \u2014 FAILED ETL (Editable JSON Body)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422 Unprocessable Entity', () => pm.response.to.have.status(422));",
+              "pm.test('ETL Status is FAILED & Load BLOCKED', () => {",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.status).to.eql('FAILED');",
+              "    pm.expect(res.stage_status['8_load_storage']).to.eql('BLOCKED');",
+              "    pm.expect(res.errors.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dataset_name\": \"dataset1_grade4_math_failed\",\n  \"sections\": [\n    {\n      \"_id\": \"sec-4-sampaguita\",\n      \"name\": \"Sampaguita\"\n    }\n  ],\n  \"subjects\": [\n    {\n      \"_id\": \"sub-math4\",\n      \"name\": \"Mathematics 4\",\n      \"ownerId\": \"teacher-01\"\n    }\n  ],\n  \"students\": [\n    {\n      \"_id\": \"stu-juan\",\n      \"name\": null,\n      \"grade\": 4,\n      \"sectionId\": \"sec-4-sampaguita\",\n      \"subjectIds\": [\n        \"sub-math4\"\n      ],\n      \"ownerId\": \"teacher-01\"\n    }\n  ],\n  \"assessments\": [\n    {\n      \"_id\": \"sub-math4-t1-ww\",\n      \"name\": \"Mathematics 4 T1 Written Work\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t1-pt\",\n      \"name\": \"Mathematics 4 T1 Performance Task\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t1-st1\",\n      \"name\": \"Mathematics 4 T1 Summative Test 1\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t1-st2\",\n      \"name\": \"Mathematics 4 T1 Summative Test 2\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-math4-t1-te\",\n      \"name\": \"Mathematics 4 T1 Term Exam\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t2-ww\",\n      \"name\": \"Mathematics 4 T2 Written Work\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t2-pt\",\n      \"name\": \"Mathematics 4 T2 Performance Task\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t2-st1\",\n      \"name\": \"Mathematics 4 T2 Summative Test 1\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t2-st2\",\n      \"name\": \"Mathematics 4 T2 Summative Test 2\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-math4-t2-te\",\n      \"name\": \"Mathematics 4 T2 Term Exam\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t3-ww\",\n      \"name\": \"Mathematics 4 T3 Written Work\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t3-pt\",\n      \"name\": \"Mathematics 4 T3 Performance Task\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sub-math4-t3-st1\",\n      \"name\": \"Mathematics 4 T3 Summative Test 1\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-math4-t3-st2\",\n      \"name\": \"Mathematics 4 T3 Summative Test 2\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-math4-t3-te\",\n      \"name\": \"Mathematics 4 T3 Term Exam\",\n      \"subjectId\": \"sub-math4\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 4,\n          \"sectionId\": \"sec-4-sampaguita\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-01\",\n      \"sequence\": 1\n    }\n  ],\n  \"assessmentScores\": [\n    {\n      \"_id\": \"sc-stu-juan-t1-ww\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-ww\",\n      \"score\": -5,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t1-pt\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-pt\",\n      \"score\": 44,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t1-st1\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-st1\",\n      \"score\": 26,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t1-st2\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-st2\",\n      \"score\": 27,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t1-te\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t1-te\",\n      \"score\": 45,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-ww\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-ww\",\n      \"score\": 19,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-pt\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-pt\",\n      \"score\": 46,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-st1\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-st1\",\n      \"score\": 27,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-st2\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-st2\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t2-te\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t2-te\",\n      \"score\": 46,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-ww\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-ww\",\n      \"score\": 20,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-pt\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-pt\",\n      \"score\": 48,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-st1\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-st1\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-st2\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-st2\",\n      \"score\": 29,\n      \"ownerId\": \"teacher-01\"\n    },\n    {\n      \"_id\": \"sc-stu-juan-t3-te\",\n      \"studentId\": \"stu-juan\",\n      \"assessmentId\": \"sub-math4-t3-te\",\n      \"score\": 48,\n      \"ownerId\": \"teacher-01\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/etl/run",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "etl",
+            "run"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Dataset 2 (Grade 6) \u2014 SUCCESSFUL ETL (Editable JSON Body)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('ETL Status is SUCCESS (S-01 whitespace cleaned)', () => {",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.status).to.eql('SUCCESS');",
+              "    pm.expect(res.transformed_results.student_subject_summary[0].student_name).to.eql('Sofia Mendoza');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dataset_name\": \"dataset2_grade6_english_valid\",\n  \"sections\": [\n    {\n      \"_id\": \"sec-6-rizal\",\n      \"name\": \"Rizal\"\n    }\n  ],\n  \"subjects\": [\n    {\n      \"_id\": \"sub-eng6\",\n      \"name\": \"English 6\",\n      \"ownerId\": \"teacher-02\"\n    }\n  ],\n  \"students\": [\n    {\n      \"_id\": \"stu-sofia\",\n      \"name\": \"  Sofia Mendoza  \",\n      \"grade\": 6,\n      \"sectionId\": \"sec-6-rizal\",\n      \"subjectIds\": [\n        \"sub-eng6\"\n      ],\n      \"ownerId\": \"teacher-02\"\n    }\n  ],\n  \"assessments\": [\n    {\n      \"_id\": \"sub-eng6-t1-ww\",\n      \"name\": \"English 6 T1 Written Work\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t1-pt\",\n      \"name\": \"English 6 T1 Performance Task\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t1-st1\",\n      \"name\": \"English 6 T1 Summative Test 1\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t1-st2\",\n      \"name\": \"English 6 T1 Summative Test 2\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-eng6-t1-te\",\n      \"name\": \"English 6 T1 Term Exam\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t2-ww\",\n      \"name\": \"English 6 T2 Written Work\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t2-pt\",\n      \"name\": \"English 6 T2 Performance Task\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t2-st1\",\n      \"name\": \"English 6 T2 Summative Test 1\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t2-st2\",\n      \"name\": \"English 6 T2 Summative Test 2\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-eng6-t2-te\",\n      \"name\": \"English 6 T2 Term Exam\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t3-ww\",\n      \"name\": \"English 6 T3 Written Work\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t3-pt\",\n      \"name\": \"English 6 T3 Performance Task\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t3-st1\",\n      \"name\": \"English 6 T3 Summative Test 1\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t3-st2\",\n      \"name\": \"English 6 T3 Summative Test 2\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-eng6-t3-te\",\n      \"name\": \"English 6 T3 Term Exam\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    }\n  ],\n  \"assessmentScores\": [\n    {\n      \"_id\": \"sc-stu-sofia-t1-ww\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-ww\",\n      \"score\": 19,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t1-pt\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-pt\",\n      \"score\": 47,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t1-st1\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-st1\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t1-st2\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-st2\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t1-te\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-te\",\n      \"score\": 47,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-ww\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-ww\",\n      \"score\": 19,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-pt\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-pt\",\n      \"score\": 48,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-st1\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-st1\",\n      \"score\": 29,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-st2\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-st2\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-te\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-te\",\n      \"score\": 48,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-ww\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-ww\",\n      \"score\": 20,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-pt\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-pt\",\n      \"score\": 49,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-st1\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-st1\",\n      \"score\": 29,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-st2\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-st2\",\n      \"score\": 29,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-te\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-te\",\n      \"score\": 49,\n      \"ownerId\": \"teacher-02\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/etl/run",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "etl",
+            "run"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Dataset 2 (Grade 6) \u2014 FAILED ETL (Editable JSON Body)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422 Unprocessable Entity', () => pm.response.to.have.status(422));",
+              "pm.test('ETL Status is FAILED & Load BLOCKED', () => {",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.status).to.eql('FAILED');",
+              "    pm.expect(res.stage_status['8_load_storage']).to.eql('BLOCKED');",
+              "    pm.expect(res.errors.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dataset_name\": \"dataset2_grade6_english_failed\",\n  \"sections\": [\n    {\n      \"_id\": \"sec-6-rizal\",\n      \"name\": \"Rizal\"\n    }\n  ],\n  \"subjects\": [\n    {\n      \"_id\": \"sub-eng6\",\n      \"name\": \"English 6\",\n      \"ownerId\": \"teacher-02\"\n    }\n  ],\n  \"students\": [\n    {\n      \"_id\": \"stu-sofia\",\n      \"name\": \"  Sofia Mendoza  \",\n      \"grade\": \"Six\",\n      \"sectionId\": \"sec-6-rizal\",\n      \"subjectIds\": [\n        \"sub-unknown-999\"\n      ],\n      \"ownerId\": \"teacher-02\"\n    }\n  ],\n  \"assessments\": [\n    {\n      \"_id\": \"sub-eng6-t1-ww\",\n      \"name\": \"English 6 T1 Written Work\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": null,\n      \"category\": \"written_work\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t1-pt\",\n      \"name\": \"English 6 T1 Performance Task\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t1-st1\",\n      \"name\": \"English 6 T1 Summative Test 1\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t1-st2\",\n      \"name\": \"English 6 T1 Summative Test 2\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-eng6-t1-te\",\n      \"name\": \"English 6 T1 Term Exam\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 1,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-08-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t2-ww\",\n      \"name\": \"English 6 T2 Written Work\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t2-pt\",\n      \"name\": \"English 6 T2 Performance Task\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t2-st1\",\n      \"name\": \"English 6 T2 Summative Test 1\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t2-st2\",\n      \"name\": \"English 6 T2 Summative Test 2\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-eng6-t2-te\",\n      \"name\": \"English 6 T2 Term Exam\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 2,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-09-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t3-ww\",\n      \"name\": \"English 6 T3 Written Work\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 20,\n      \"category\": \"written_work\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t3-pt\",\n      \"name\": \"English 6 T3 Performance Task\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"performance_task\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sub-eng6-t3-st1\",\n      \"name\": \"English 6 T3 Summative Test 1\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    },\n    {\n      \"_id\": \"sub-eng6-t3-st2\",\n      \"name\": \"English 6 T3 Summative Test 2\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 30,\n      \"category\": \"summative_test\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 2\n    },\n    {\n      \"_id\": \"sub-eng6-t3-te\",\n      \"name\": \"English 6 T3 Term Exam\",\n      \"subjectId\": \"sub-eng6\",\n      \"totalItems\": 50,\n      \"category\": \"term_exam\",\n      \"term\": 3,\n      \"classSections\": [\n        {\n          \"grade\": 6,\n          \"sectionId\": \"sec-6-rizal\"\n        }\n      ],\n      \"date\": \"2026-010-15\",\n      \"ownerId\": \"teacher-02\",\n      \"sequence\": 1\n    }\n  ],\n  \"assessmentScores\": [\n    {\n      \"_id\": \"sc-stu-sofia-t1-ww\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-ww\",\n      \"score\": 19,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t1-pt\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-pt\",\n      \"score\": 47,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t1-st1\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-st1\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t1-st2\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-st2\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t1-te\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t1-te\",\n      \"score\": 47,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-ww\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-ww\",\n      \"score\": 19,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-pt\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-pt\",\n      \"score\": 48,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-st1\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-st1\",\n      \"score\": 29,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-st2\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-st2\",\n      \"score\": 28,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t2-te\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t2-te\",\n      \"score\": 48,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-ww\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-ww\",\n      \"score\": 20,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-pt\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-pt\",\n      \"score\": 49,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-st1\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-st1\",\n      \"score\": 29,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-st2\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-st2\",\n      \"score\": 29,\n      \"ownerId\": \"teacher-02\"\n    },\n    {\n      \"_id\": \"sc-stu-sofia-t3-te\",\n      \"studentId\": \"stu-sofia\",\n      \"assessmentId\": \"sub-eng6-t3-te\",\n      \"score\": 49,\n      \"ownerId\": \"teacher-02\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/etl/run",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "etl",
+            "run"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Inspect Local Storage (CSV Files & SQLite Warehouse)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Only approved datasets are stored locally', () => {",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.sqlite_warehouse.term_grade_results_count).to.eql(6);",
+              "    pm.expect(res.sqlite_warehouse.student_subject_results_count).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/storage/summary",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "storage",
+            "summary"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Bonus (Read-Only): Inspect Live MongoDB Atlas Databases",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Atlas is READ_ONLY and reachable', () => {",
+              "    const res = pm.response.json();",
+              "    pm.expect(res.atlas_ping).to.eql(true);",
+              "    pm.expect(res.access_mode).to.eql('READ_ONLY');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/mongo/databases",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "mongo",
+            "databases"
+          ]
+        }
+      }
+    }
+  ]
+}

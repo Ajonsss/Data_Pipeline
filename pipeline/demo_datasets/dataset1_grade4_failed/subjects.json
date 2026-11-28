@@ -1,0 +1,20 @@
+[
+  {
+    "_id": {
+      "$oid": "671010000000000000000001"
+    },
+    "name": "Mathematics 4",
+    "ownerId": {
+      "$oid": "6710bbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671010000000000000000002"
+    },
+    "name": "Science 4",
+    "ownerId": {
+      "$oid": "6710bbbbbbbbbbbbbbbbbbbb"
+    }
+  }
+]

@@ -1,0 +1,800 @@
+[
+  {
+    "_id": {
+      "$oid": "671030000000000000000001"
+    },
+    "name": "Mathematics 4 T1 Written Work 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000002"
+    },
+    "name": "Mathematics 4 T1 Performance Task 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000003"
+    },
+    "name": "Mathematics 4 T1 Summative Test 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000004"
+    },
+    "name": "Mathematics 4 T1 Summative Test 2",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000005"
+    },
+    "name": "Mathematics 4 T1 Term Exam",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000006"
+    },
+    "name": "Mathematics 4 T2 Written Work 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000007"
+    },
+    "name": "Mathematics 4 T2 Performance Task 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000008"
+    },
+    "name": "Mathematics 4 T2 Summative Test 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000009"
+    },
+    "name": "Mathematics 4 T2 Summative Test 2",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000000a"
+    },
+    "name": "Mathematics 4 T2 Term Exam",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000000b"
+    },
+    "name": "Mathematics 4 T3 Written Work 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000000c"
+    },
+    "name": "Mathematics 4 T3 Performance Task 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000000d"
+    },
+    "name": "Mathematics 4 T3 Summative Test 1",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000000e"
+    },
+    "name": "Mathematics 4 T3 Summative Test 2",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000000f"
+    },
+    "name": "Mathematics 4 T3 Term Exam",
+    "subjectId": {
+      "$oid": "671010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000010"
+    },
+    "name": "Science 4 T1 Written Work 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000011"
+    },
+    "name": "Science 4 T1 Performance Task 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000012"
+    },
+    "name": "Science 4 T1 Summative Test 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000013"
+    },
+    "name": "Science 4 T1 Summative Test 2",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000014"
+    },
+    "name": "Science 4 T1 Term Exam",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000015"
+    },
+    "name": "Science 4 T2 Written Work 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000016"
+    },
+    "name": "Science 4 T2 Performance Task 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000017"
+    },
+    "name": "Science 4 T2 Summative Test 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000018"
+    },
+    "name": "Science 4 T2 Summative Test 2",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "671030000000000000000019"
+    },
+    "name": "Science 4 T2 Term Exam",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000001a"
+    },
+    "name": "Science 4 T3 Written Work 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000001b"
+    },
+    "name": "Science 4 T3 Performance Task 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000001c"
+    },
+    "name": "Science 4 T3 Summative Test 1",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000001d"
+    },
+    "name": "Science 4 T3 Summative Test 2",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "67103000000000000000001e"
+    },
+    "name": "Science 4 T3 Term Exam",
+    "subjectId": {
+      "$oid": "671010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 4,
+        "sectionId": {
+          "$oid": "671000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6710aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  }
+]

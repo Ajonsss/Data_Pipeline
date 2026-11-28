@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dataset 2 (Grade 6 - Rizal) — Failed ETL &amp; Errors</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 28px 32px;
+  line-height: 1.45;
+}
+.container { max-width: 1280px; margin: 0 auto; }
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+}
+.title { font-size: 24px; font-weight: 700; color: #f8fafc; }
+.subtitle { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+.badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.badge-success { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+.badge-failed { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+.badge-info { background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.card h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.kpi {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.kpi-label { font-size: 11px; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.04em; }
+.kpi-val { font-size: 18px; font-weight: 700; color: #f8fafc; margin-top: 4px; }
+.kpi-val.ok { color: #34d399; }
+.kpi-val.err { color: #f87171; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #334155; }
+th { background: #0f172a; color: #94a3b8; font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
+tr:hover td { background: #263348; }
+pre.term {
+  background: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+.err-line { color: #f87171; font-weight: 600; }
+.ok-line { color: #34d399; font-weight: 600; }
+.pill-err { display: inline-block; background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-family: monospace; }
+.pill-ok { display: inline-block; background: #052e16; color: #86efac; border: 1px solid #16a34a; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-family: monospace; }
+.meta-note { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Dataset 2 (Grade 6 - Rizal) — Failed ETL &amp; Errors</div>
+      <div class="subtitle">Dataset: dataset2_grade6_failed | Run: EXT_20261127_DS2_FAIL -&gt; TRN_20261127_045655_36ba52fa</div>
+    </div>
+    <div class="badge badge-failed">ETL FAILED · REJECTED</div>
+  </div>
+  
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Extraction Status</div><div class="kpi-val err">FAILED</div></div>
+      <div class="kpi"><div class="kpi-label">Acceptance Decision</div><div class="kpi-val err">REJECTED</div></div>
+      <div class="kpi"><div class="kpi-label">Pipeline Action</div><div class="kpi-val err">STOP_AND_QUARANTINE</div></div>
+      <div class="kpi"><div class="kpi-label">Rejected / Quarantined</div><div class="kpi-val err">34 clean / 6 trn</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Data Cleaning Rejections — Distinct Error Rules (34 total)</h2>
+        <table>
+          <thead><tr><th>Collection</th><th>Record ID</th><th>Error Rule &amp; Reason</th></tr></thead>
+          <tbody>
+        <tr>
+          <td>students</td>
+          <td><code>672020000000000000000001</code></td>
+          <td><span class="pill-err">C-03: Grade must be an integer</span></td>
+        </tr>
+        <tr>
+          <td>assessments</td>
+          <td><code>672030000000000000000001</code></td>
+          <td><span class="pill-err">C-01: Missing required value: totalItems</span></td>
+        </tr>
+        <tr>
+          <td>assessmentScores</td>
+          <td><code>672040000000000000000001</code></td>
+          <td><span class="pill-err">C-05: studentId does not match an existing parent record</span></td>
+        </tr>
+        <tr>
+          <td>assessmentScores</td>
+          <td><code>672040000000000000000002</code></td>
+          <td><span class="pill-err">C-05: assessmentId does not match an existing parent record</span></td>
+        </tr></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Transformation Quarantine &amp; Critical Acceptance Failures</h2>
+        <ul style="margin: 0 0 10px 18px; color: #fca5a5; font-size: 12.5px;"><li>No transformed output records were generated.</li></ul>
+        <table>
+          <thead><tr><th>Rule</th><th>Quarantine Reason</th><th>Reference</th></tr></thead>
+          <tbody>
+        <tr>
+          <td><span class="pill-err">TR-002</span></td>
+          <td>Assigned subject was not found</td>
+          <td><code>{&quot;student_id&quot;: &quot;672020000000000000000002&quot;, &quot;subject_id&quot;: &quot;6720deadbeefdeadbeefdead&quot;, &quot;term&quot;: 1}</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill-err">TR-002</span></td>
+          <td>Assigned subject was not found</td>
+          <td><code>{&quot;student_id&quot;: &quot;672020000000000000000002&quot;, &quot;subject_id&quot;: &quot;6720deadbeefdeadbeefdead&quot;, &quot;term&quot;: 2}</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill-err">TR-002</span></td>
+          <td>Assigned subject was not found</td>
+          <td><code>{&quot;student_id&quot;: &quot;672020000000000000000002&quot;, &quot;subject_id&quot;: &quot;6720deadbeefdeadbeefdead&quot;, &quot;term&quot;: 3}</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill-err">TR-002</span></td>
+          <td>Assigned subject was not found</td>
+          <td><code>{&quot;student_id&quot;: &quot;672020000000000000000003&quot;, &quot;subject_id&quot;: &quot;6720deadbeefdeadbeefdead&quot;, &quot;term&quot;: 1}</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill-err">TR-002</span></td>
+          <td>Assigned subject was not found</td>
+          <td><code>{&quot;student_id&quot;: &quot;672020000000000000000003&quot;, &quot;subject_id&quot;: &quot;6720deadbeefdeadbeefdead&quot;, &quot;term&quot;: 2}</code></td>
+        </tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Captured Failed ETL Execution Output &amp; Blocked Load Evidence</h2>
+      <pre class="term">--- [1_EXTRACTION] ---
+students: read=3, saved=3, flagged=0, status=SUCCESS
+sections: read=1, saved=1, flagged=0, status=SUCCESS
+subjects: read=2, saved=2, flagged=0, status=SUCCESS
+assessments: read=30, saved=30, flagged=1, status=FAILED
+assessmentScores: read=91, saved=91, flagged=0, status=SUCCESS
+Extraction Summary Status: FAILED (Run ID: EXT_20261127_DS2_FAIL)
+ERROR: One or more collection extraction or validation checks failed. Handover is blocked.
+--- [2_HANDOVER_INPUT] ---
+[EXCEPTION] RuntimeError: No successful extraction batch was found. Run and verify Stage 1 before starting Stage 2.
+--- [3_DATA_CLEANING] ---
+Data cleaning completed.
+sections: input=1, clean=1, rejected=0
+subjects: input=2, clean=2, rejected=0
+students: input=3, clean=2, rejected=1
+assessments: input=30, clean=29, rejected=1
+assessmentScores: input=91, clean=59, rejected=32
+Clean files saved in: C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\cleaned
+Rejected records logged in: C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\logs\rejected_records.jsonl
+--- [5_TRANSFORMATION_VALIDATION] ---
+TRANSFORMATION VALIDATION SUMMARY
+---------------------------------
+Overall Status: FAILED
+Checks Passed: 8
+Checks Failed: 4
+Critical Failures: 4
+Warnings: 0
+Validation Log: C:\Users\Marriel\OneDrive\Documents\kila andrae\Data_Pipeline\pipeline\data\logs\transformation_validation_logs.jsonl
+[EXCEPTION] ValueError: Transformation validation failed. Resolve critical errors before loading.
+--- [7_LOAD_STORAGE_ATTEMPT] ---
+[EXCEPTION] RuntimeError: Load blocked: approved manifest not found for TRN_20261127_045655_36ba52fa.</pre>
+    </div>
+    
+</div>
+</body>
+</html>

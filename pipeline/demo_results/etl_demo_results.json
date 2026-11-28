@@ -1,0 +1,2887 @@
+{
+  "generated_at": "2026-11-27T04:56:55.285298+00:00",
+  "dataset_summary": {
+    "dataset1_grade4_valid": {
+      "sections": 1,
+      "subjects": 2,
+      "students": 3,
+      "assessments": 30,
+      "assessmentScores": 90
+    },
+    "dataset1_grade4_failed": {
+      "sections": 1,
+      "subjects": 2,
+      "students": 4,
+      "assessments": 30,
+      "assessmentScores": 90
+    },
+    "dataset2_grade6_valid": {
+      "sections": 1,
+      "subjects": 2,
+      "students": 3,
+      "assessments": 30,
+      "assessmentScores": 90
+    },
+    "dataset2_grade6_failed": {
+      "sections": 1,
+      "subjects": 2,
+      "students": 3,
+      "assessments": 30,
+      "assessmentScores": 91
+    }
+  },
+  "ds1_success": {
+    "scenario": "Dataset 1 (Grade 4 - Sampaguita) \u2014 Successful ETL",
+    "dataset_name": "dataset1_grade4_valid",
+    "expected": "SUCCESS",
+    "overall_status": "SUCCESS",
+    "extraction_run_id": "EXT_20261127_DS1_OK",
+    "transformation_run_id": "TRN_20261127_045655_7b62d3c2",
+    "acceptance_decision": "APPROVED",
+    "pipeline_action": "PROCEED_TO_LOAD",
+    "profiling_csv": "Table,Column,Issue Type,Example,Affected Records,Planned Treatment",
+    "steps": {
+      "1_extraction": {
+        "output": "students: read=3, saved=3, flagged=0, status=SUCCESS\nsections: read=1, saved=1, flagged=0, status=SUCCESS\nsubjects: read=2, saved=2, flagged=0, status=SUCCESS\nassessments: read=30, saved=30, flagged=0, status=SUCCESS\nassessmentScores: read=90, saved=90, flagged=0, status=SUCCESS\nExtraction Summary Status: SUCCESS (Run ID: EXT_20261127_DS1_OK)",
+        "error": null
+      },
+      "2_handover_input": {
+        "output": "Extraction handover verified.\nExtraction run ID: EXT_20261127_DS1_OK\nstudents: 3 records\nsections: 1 records\nsubjects: 2 records\nassessments: 30 records\nassessmentScores: 90 records\nTotal records received: 126\nInput batch is ready for transformation.",
+        "error": null
+      },
+      "3_data_profiling": {
+        "output": "Profiling completed.\nExtraction run: EXT_20261127_DS1_OK\nIssue categories found: 0\nReport saved to: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\profiling\\data_quality_issues.csv\nNo issues were detected by the checks in this script.",
+        "error": null
+      },
+      "4_data_cleaning": {
+        "output": "Data cleaning completed.\nsections: input=1, clean=1, rejected=0\nsubjects: input=2, clean=2, rejected=0\nstudents: input=3, clean=3, rejected=0\nassessments: input=30, clean=30, rejected=0\nassessmentScores: input=90, clean=90, rejected=0\nClean files saved in: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\cleaned\nRejected records logged in: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\logs\\rejected_records.jsonl",
+        "error": null
+      },
+      "5_transformation": {
+        "output": "",
+        "error": null
+      },
+      "6_transformation_validation": {
+        "output": "TRANSFORMATION VALIDATION SUMMARY\n---------------------------------\nOverall Status: SUCCESS\nChecks Passed: 12\nChecks Failed: 0\nCritical Failures: 0\nWarnings: 0\nValidation Log: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\logs\\transformation_validation_logs.jsonl",
+        "error": null
+      },
+      "7_transformation_acceptance": {
+        "output": "",
+        "error": null
+      },
+      "8_load_storage": {
+        "output": "[LOAD SUCCESS] Dataset 'dataset1_grade4_valid' (Run ID: TRN_20261127_045655_7b62d3c2) loaded successfully.\n  - CSV (Term Grades):     C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset1_grade4_valid_term_grade_results.csv (18 rows)\n  - CSV (Student Summary): C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset1_grade4_valid_student_subject_results.csv (6 rows)\n  - SQLite Warehouse DB:   C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\edulite_warehouse.db\n    * term_grade_results total rows in DB:      18\n    * student_subject_results total rows in DB: 6",
+        "error": null
+      }
+    },
+    "load_summary": {
+      "dataset_name": "dataset1_grade4_valid",
+      "run_id": "TRN_20261127_045655_7b62d3c2",
+      "term_csv": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset1_grade4_valid_term_grade_results.csv",
+      "subject_csv": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset1_grade4_valid_student_subject_results.csv",
+      "db_path": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\edulite_warehouse.db",
+      "term_rows_loaded": 18,
+      "subject_rows_loaded": 6,
+      "total_term_in_db": 18,
+      "total_subject_in_db": 6,
+      "term_rows": [
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000001",
+          "student_name": "Juan Dela Cruz",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 88.0,
+          "summative_test_pct": 87.2,
+          "initial_grade": 88.16,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000001",
+          "student_name": "Juan Dela Cruz",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 90.0,
+          "summative_test_pct": 90.0,
+          "initial_grade": 90.0,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000001",
+          "student_name": "Juan Dela Cruz",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 92.8,
+          "initial_grade": 91.84,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000001",
+          "student_name": "Juan Dela Cruz",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 90.8,
+          "initial_grade": 91.24,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000001",
+          "student_name": "Juan Dela Cruz",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 92.8,
+          "initial_grade": 92.84,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000001",
+          "student_name": "Juan Dela Cruz",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 96.0,
+          "summative_test_pct": 94.4,
+          "initial_grade": 95.32,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000002",
+          "student_name": "Maria Santos",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 92.8,
+          "initial_grade": 91.84,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000002",
+          "student_name": "Maria Santos",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 92.8,
+          "initial_grade": 92.84,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000002",
+          "student_name": "Maria Santos",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 94.0,
+          "summative_test_pct": 93.6,
+          "initial_grade": 94.08,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000002",
+          "student_name": "Maria Santos",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 90.0,
+          "summative_test_pct": 90.0,
+          "initial_grade": 90.0,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000002",
+          "student_name": "Maria Santos",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 90.8,
+          "initial_grade": 91.24,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000002",
+          "student_name": "Maria Santos",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 92.8,
+          "initial_grade": 91.84,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000003",
+          "student_name": "Miguel Reyes",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 80.0,
+          "performance_task_pct": 78.0,
+          "summative_test_pct": 77.2,
+          "initial_grade": 78.16,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000003",
+          "student_name": "Miguel Reyes",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 80.0,
+          "performance_task_pct": 80.0,
+          "summative_test_pct": 80.0,
+          "initial_grade": 80.0,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000003",
+          "student_name": "Miguel Reyes",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 85.0,
+          "performance_task_pct": 84.0,
+          "summative_test_pct": 83.6,
+          "initial_grade": 84.08,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000003",
+          "student_name": "Miguel Reyes",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 80.0,
+          "performance_task_pct": 82.0,
+          "summative_test_pct": 82.8,
+          "initial_grade": 81.84,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000003",
+          "student_name": "Miguel Reyes",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 85.0,
+          "performance_task_pct": 84.0,
+          "summative_test_pct": 85.6,
+          "initial_grade": 84.68,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000003",
+          "student_name": "Miguel Reyes",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 88.0,
+          "summative_test_pct": 87.2,
+          "initial_grade": 88.16,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        }
+      ],
+      "subject_rows": [
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000001",
+          "student_name": "Juan Dela Cruz",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term1_initial_grade": 88.16,
+          "term2_initial_grade": 90.0,
+          "term3_initial_grade": 91.84,
+          "average_initial_grade": 90.0,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000001",
+          "student_name": "Juan Dela Cruz",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term1_initial_grade": 91.24,
+          "term2_initial_grade": 92.84,
+          "term3_initial_grade": 95.32,
+          "average_initial_grade": 93.13,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000002",
+          "student_name": "Maria Santos",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term1_initial_grade": 91.84,
+          "term2_initial_grade": 92.84,
+          "term3_initial_grade": 94.08,
+          "average_initial_grade": 92.92,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000002",
+          "student_name": "Maria Santos",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term1_initial_grade": 90.0,
+          "term2_initial_grade": 91.24,
+          "term3_initial_grade": 91.84,
+          "average_initial_grade": 91.03,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000003",
+          "student_name": "Miguel Reyes",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000001",
+          "subject_name": "Mathematics 4",
+          "term1_initial_grade": 78.16,
+          "term2_initial_grade": 80.0,
+          "term3_initial_grade": 84.08,
+          "average_initial_grade": 80.75,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        },
+        {
+          "dataset_name": "dataset1_grade4_valid",
+          "run_id": "TRN_20261127_045655_7b62d3c2",
+          "student_id": "671020000000000000000003",
+          "student_name": "Miguel Reyes",
+          "grade_level": 4,
+          "section_name": "Sampaguita",
+          "subject_id": "671010000000000000000002",
+          "subject_name": "Science 4",
+          "term1_initial_grade": 81.84,
+          "term2_initial_grade": 84.68,
+          "term3_initial_grade": 88.16,
+          "average_initial_grade": 84.89,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+        }
+      ]
+    }
+  },
+  "ds1_failed": {
+    "scenario": "Dataset 1 (Grade 4 - Sampaguita) \u2014 Failed ETL",
+    "dataset_name": "dataset1_grade4_failed",
+    "expected": "FAILED",
+    "overall_status": "FAILED",
+    "extraction_run_id": "EXT_20261127_DS1_FAIL",
+    "transformation_run_id": "TRN_20261127_045655_f4a12661",
+    "acceptance_decision": "REJECTED",
+    "pipeline_action": "STOP_AND_QUARANTINE",
+    "critical_failures": [
+      "No transformed output records were generated."
+    ],
+    "rejected_records": [
+      {
+        "timestamp": "2026-11-27T04:56:55.108603+00:00",
+        "table": "students",
+        "record_index": 0,
+        "record_id": "671020000000000000000001",
+        "reasons": [
+          "C-01: Missing required value: name"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.109504+00:00",
+        "table": "students",
+        "record_index": 3,
+        "record_id": "671020000000000000000002",
+        "reasons": [
+          "C-02: Duplicate _id; first occurrence is retained"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.110180+00:00",
+        "table": "students",
+        "record_index": 1,
+        "record_id": "671020000000000000000003",
+        "reasons": [
+          "C-05: sectionId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.110765+00:00",
+        "table": "assessmentScores",
+        "record_index": 1,
+        "record_id": "671040000000000000000002",
+        "reasons": [
+          "C-04: Score cannot be negative"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.111275+00:00",
+        "table": "assessmentScores",
+        "record_index": 0,
+        "record_id": "671040000000000000000001",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.111890+00:00",
+        "table": "assessmentScores",
+        "record_index": 1,
+        "record_id": "671040000000000000000003",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.112519+00:00",
+        "table": "assessmentScores",
+        "record_index": 2,
+        "record_id": "671040000000000000000004",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.113367+00:00",
+        "table": "assessmentScores",
+        "record_index": 4,
+        "record_id": "671040000000000000000006",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.114284+00:00",
+        "table": "assessmentScores",
+        "record_index": 5,
+        "record_id": "671040000000000000000007",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.114831+00:00",
+        "table": "assessmentScores",
+        "record_index": 7,
+        "record_id": "671040000000000000000009",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.115181+00:00",
+        "table": "assessmentScores",
+        "record_index": 8,
+        "record_id": "67104000000000000000000a",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.115494+00:00",
+        "table": "assessmentScores",
+        "record_index": 10,
+        "record_id": "67104000000000000000000c",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.115769+00:00",
+        "table": "assessmentScores",
+        "record_index": 11,
+        "record_id": "67104000000000000000000d",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.116020+00:00",
+        "table": "assessmentScores",
+        "record_index": 13,
+        "record_id": "67104000000000000000000f",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.116285+00:00",
+        "table": "assessmentScores",
+        "record_index": 14,
+        "record_id": "671040000000000000000010",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.116684+00:00",
+        "table": "assessmentScores",
+        "record_index": 16,
+        "record_id": "671040000000000000000012",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.116946+00:00",
+        "table": "assessmentScores",
+        "record_index": 17,
+        "record_id": "671040000000000000000013",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.117259+00:00",
+        "table": "assessmentScores",
+        "record_index": 19,
+        "record_id": "671040000000000000000015",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.117518+00:00",
+        "table": "assessmentScores",
+        "record_index": 20,
+        "record_id": "671040000000000000000016",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.117837+00:00",
+        "table": "assessmentScores",
+        "record_index": 22,
+        "record_id": "671040000000000000000018",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.118079+00:00",
+        "table": "assessmentScores",
+        "record_index": 23,
+        "record_id": "671040000000000000000019",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.118309+00:00",
+        "table": "assessmentScores",
+        "record_index": 25,
+        "record_id": "67104000000000000000001b",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.118570+00:00",
+        "table": "assessmentScores",
+        "record_index": 26,
+        "record_id": "67104000000000000000001c",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.118793+00:00",
+        "table": "assessmentScores",
+        "record_index": 28,
+        "record_id": "67104000000000000000001e",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.119044+00:00",
+        "table": "assessmentScores",
+        "record_index": 29,
+        "record_id": "67104000000000000000001f",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.119459+00:00",
+        "table": "assessmentScores",
+        "record_index": 31,
+        "record_id": "671040000000000000000021",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.119850+00:00",
+        "table": "assessmentScores",
+        "record_index": 32,
+        "record_id": "671040000000000000000022",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.120170+00:00",
+        "table": "assessmentScores",
+        "record_index": 34,
+        "record_id": "671040000000000000000024",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.120464+00:00",
+        "table": "assessmentScores",
+        "record_index": 35,
+        "record_id": "671040000000000000000025",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.120767+00:00",
+        "table": "assessmentScores",
+        "record_index": 37,
+        "record_id": "671040000000000000000027",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.121023+00:00",
+        "table": "assessmentScores",
+        "record_index": 38,
+        "record_id": "671040000000000000000028",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.121315+00:00",
+        "table": "assessmentScores",
+        "record_index": 40,
+        "record_id": "67104000000000000000002a",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.121607+00:00",
+        "table": "assessmentScores",
+        "record_index": 41,
+        "record_id": "67104000000000000000002b",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.122156+00:00",
+        "table": "assessmentScores",
+        "record_index": 43,
+        "record_id": "67104000000000000000002d",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.122821+00:00",
+        "table": "assessmentScores",
+        "record_index": 44,
+        "record_id": "67104000000000000000002e",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.123441+00:00",
+        "table": "assessmentScores",
+        "record_index": 46,
+        "record_id": "671040000000000000000030",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.123779+00:00",
+        "table": "assessmentScores",
+        "record_index": 47,
+        "record_id": "671040000000000000000031",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.124074+00:00",
+        "table": "assessmentScores",
+        "record_index": 49,
+        "record_id": "671040000000000000000033",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.124359+00:00",
+        "table": "assessmentScores",
+        "record_index": 50,
+        "record_id": "671040000000000000000034",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.124620+00:00",
+        "table": "assessmentScores",
+        "record_index": 52,
+        "record_id": "671040000000000000000036",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.124883+00:00",
+        "table": "assessmentScores",
+        "record_index": 53,
+        "record_id": "671040000000000000000037",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.125147+00:00",
+        "table": "assessmentScores",
+        "record_index": 55,
+        "record_id": "671040000000000000000039",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.125579+00:00",
+        "table": "assessmentScores",
+        "record_index": 56,
+        "record_id": "67104000000000000000003a",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.125897+00:00",
+        "table": "assessmentScores",
+        "record_index": 58,
+        "record_id": "67104000000000000000003c",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.126170+00:00",
+        "table": "assessmentScores",
+        "record_index": 59,
+        "record_id": "67104000000000000000003d",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.126431+00:00",
+        "table": "assessmentScores",
+        "record_index": 61,
+        "record_id": "67104000000000000000003f",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.126692+00:00",
+        "table": "assessmentScores",
+        "record_index": 62,
+        "record_id": "671040000000000000000040",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.126966+00:00",
+        "table": "assessmentScores",
+        "record_index": 64,
+        "record_id": "671040000000000000000042",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.127235+00:00",
+        "table": "assessmentScores",
+        "record_index": 65,
+        "record_id": "671040000000000000000043",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.127558+00:00",
+        "table": "assessmentScores",
+        "record_index": 67,
+        "record_id": "671040000000000000000045",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.127844+00:00",
+        "table": "assessmentScores",
+        "record_index": 68,
+        "record_id": "671040000000000000000046",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.129232+00:00",
+        "table": "assessmentScores",
+        "record_index": 70,
+        "record_id": "671040000000000000000048",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.130064+00:00",
+        "table": "assessmentScores",
+        "record_index": 71,
+        "record_id": "671040000000000000000049",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.130557+00:00",
+        "table": "assessmentScores",
+        "record_index": 73,
+        "record_id": "67104000000000000000004b",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.131032+00:00",
+        "table": "assessmentScores",
+        "record_index": 74,
+        "record_id": "67104000000000000000004c",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.131547+00:00",
+        "table": "assessmentScores",
+        "record_index": 76,
+        "record_id": "67104000000000000000004e",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.131966+00:00",
+        "table": "assessmentScores",
+        "record_index": 77,
+        "record_id": "67104000000000000000004f",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.132326+00:00",
+        "table": "assessmentScores",
+        "record_index": 79,
+        "record_id": "671040000000000000000051",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.132689+00:00",
+        "table": "assessmentScores",
+        "record_index": 80,
+        "record_id": "671040000000000000000052",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.133034+00:00",
+        "table": "assessmentScores",
+        "record_index": 82,
+        "record_id": "671040000000000000000054",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.133322+00:00",
+        "table": "assessmentScores",
+        "record_index": 83,
+        "record_id": "671040000000000000000055",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.133569+00:00",
+        "table": "assessmentScores",
+        "record_index": 85,
+        "record_id": "671040000000000000000057",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.133807+00:00",
+        "table": "assessmentScores",
+        "record_index": 86,
+        "record_id": "671040000000000000000058",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.134059+00:00",
+        "table": "assessmentScores",
+        "record_index": 88,
+        "record_id": "67104000000000000000005a",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      }
+    ],
+    "quarantine_records": [
+      {
+        "timestamp": "2026-11-27T04:56:55.139599+00:00",
+        "batch_id": "BATCH_3C2A84E5504B",
+        "rule_id": "TR-005",
+        "rejection_reason": "Student and subject owner mismatch",
+        "record_reference": {
+          "student_id": "671020000000000000000002",
+          "subject_id": "671010000000000000000001",
+          "term": 1
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.140174+00:00",
+        "batch_id": "BATCH_3C2A84E5504B",
+        "rule_id": "TR-005",
+        "rejection_reason": "Student and subject owner mismatch",
+        "record_reference": {
+          "student_id": "671020000000000000000002",
+          "subject_id": "671010000000000000000001",
+          "term": 2
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.140490+00:00",
+        "batch_id": "BATCH_3C2A84E5504B",
+        "rule_id": "TR-005",
+        "rejection_reason": "Student and subject owner mismatch",
+        "record_reference": {
+          "student_id": "671020000000000000000002",
+          "subject_id": "671010000000000000000001",
+          "term": 3
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.140796+00:00",
+        "batch_id": "BATCH_3C2A84E5504B",
+        "rule_id": "TR-005",
+        "rejection_reason": "Student and subject owner mismatch",
+        "record_reference": {
+          "student_id": "671020000000000000000002",
+          "subject_id": "671010000000000000000002",
+          "term": 1
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.141132+00:00",
+        "batch_id": "BATCH_3C2A84E5504B",
+        "rule_id": "TR-005",
+        "rejection_reason": "Student and subject owner mismatch",
+        "record_reference": {
+          "student_id": "671020000000000000000002",
+          "subject_id": "671010000000000000000002",
+          "term": 2
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.141413+00:00",
+        "batch_id": "BATCH_3C2A84E5504B",
+        "rule_id": "TR-005",
+        "rejection_reason": "Student and subject owner mismatch",
+        "record_reference": {
+          "student_id": "671020000000000000000002",
+          "subject_id": "671010000000000000000002",
+          "term": 3
+        }
+      }
+    ],
+    "validation_log": {
+      "validation_timestamp": "2026-11-27T04:56:55.144482+00:00",
+      "overall_status": "SUCCESS",
+      "checks_total": 12,
+      "checks_passed": 12,
+      "checks_failed": 0,
+      "critical_failures": 0,
+      "non_critical_failures": 0,
+      "term_result_count": 0,
+      "student_subject_result_count": 0,
+      "excluded_record_count": 2,
+      "validation_results": [
+        {
+          "check_name": "Output File Check",
+          "target": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\transformed\\student_subject_results.json",
+          "purpose": "Ensure the transformed output file is available and readable.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "File exists and contains 0 records."
+        },
+        {
+          "check_name": "Output File Check",
+          "target": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\transformed\\term_grade_results.json",
+          "purpose": "Ensure the transformed output file is available and readable.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "File exists and contains 0 records."
+        },
+        {
+          "check_name": "Output File Check",
+          "target": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\transformed\\excluded_records.json",
+          "purpose": "Ensure the transformed output file is available and readable.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "File exists and contains 2 records."
+        },
+        {
+          "check_name": "Required Field Check",
+          "target": "term_grade_results.json",
+          "purpose": "Ensure required student, subject, and term values are present.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "All required fields are present."
+        },
+        {
+          "check_name": "Key Uniqueness Check",
+          "target": "term_grade_results.json",
+          "purpose": "Prevent duplicate results for the same student, subject, and term.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "No duplicate student-subject-term combinations found."
+        },
+        {
+          "check_name": "Term Validity Check",
+          "target": "term_grade_results.json.term",
+          "purpose": "Ensure results use a valid EduLITE academic term.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "All term values are valid."
+        },
+        {
+          "check_name": "Student Referential Integrity",
+          "target": "student_id",
+          "purpose": "Ensure transformed results reference existing students.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "All student IDs match cleaned student records."
+        },
+        {
+          "check_name": "Subject Referential Integrity",
+          "target": "subject_id",
+          "purpose": "Ensure transformed results reference existing subjects.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "All subject IDs match cleaned subject records."
+        },
+        {
+          "check_name": "Data Type Check",
+          "target": "Transformed JSON outputs",
+          "purpose": "Ensure identifiers, terms, and grade values use expected data types.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "All checked fields follow the expected data types."
+        },
+        {
+          "check_name": "Percentage Range Check",
+          "target": "Assessment percentage fields",
+          "purpose": "Prevent calculated percentages outside the valid 0\u2013100 range.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "All calculated percentages are within 0\u2013100."
+        },
+        {
+          "check_name": "Initial Grade Check",
+          "target": "term_grade_results.json.initial_grade",
+          "purpose": "Verify that Initial Grade equals the sum of its weighted components.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "Initial Grade calculation passed for 0 records."
+        },
+        {
+          "check_name": "Excluded Record Check",
+          "target": "excluded_records.json",
+          "purpose": "Ensure excluded records have documented reasons.",
+          "severity": "NON-CRITICAL",
+          "status": "PASSED",
+          "details": "All excluded records contain a reason."
+        }
+      ]
+    },
+    "steps": {
+      "1_extraction": {
+        "output": "students: read=4, saved=4, flagged=2, status=FAILED\nsections: read=1, saved=1, flagged=0, status=SUCCESS\nsubjects: read=2, saved=2, flagged=0, status=SUCCESS\nassessments: read=30, saved=30, flagged=0, status=SUCCESS\nassessmentScores: read=90, saved=90, flagged=0, status=SUCCESS\nExtraction Summary Status: FAILED (Run ID: EXT_20261127_DS1_FAIL)\nERROR: One or more collection extraction or validation checks failed. Handover is blocked.",
+        "error": null
+      },
+      "2_handover_input": {
+        "output": "[EXCEPTION] RuntimeError: No successful extraction batch was found. Run and verify Stage 1 before starting Stage 2.",
+        "error": "RuntimeError: No successful extraction batch was found. Run and verify Stage 1 before starting Stage 2."
+      },
+      "3_data_cleaning": {
+        "output": "Data cleaning completed.\nsections: input=1, clean=1, rejected=0\nsubjects: input=2, clean=2, rejected=0\nstudents: input=4, clean=1, rejected=3\nassessments: input=30, clean=30, rejected=0\nassessmentScores: input=90, clean=29, rejected=61\nClean files saved in: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\cleaned\nRejected records logged in: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\logs\\rejected_records.jsonl",
+        "error": null
+      },
+      "4_transformation": {
+        "output": "",
+        "error": null
+      },
+      "5_transformation_validation": {
+        "output": "TRANSFORMATION VALIDATION SUMMARY\n---------------------------------\nOverall Status: SUCCESS\nChecks Passed: 12\nChecks Failed: 0\nCritical Failures: 0\nWarnings: 0\nValidation Log: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\logs\\transformation_validation_logs.jsonl",
+        "error": null
+      },
+      "6_transformation_acceptance": {
+        "output": "",
+        "error": null
+      },
+      "7_load_storage_attempt": {
+        "output": "[EXCEPTION] RuntimeError: Load blocked: approved manifest not found for TRN_20261127_045655_f4a12661.",
+        "error": "RuntimeError: Load blocked: approved manifest not found for TRN_20261127_045655_f4a12661."
+      }
+    }
+  },
+  "ds2_success": {
+    "scenario": "Dataset 2 (Grade 6 - Rizal) \u2014 Successful ETL",
+    "dataset_name": "dataset2_grade6_valid",
+    "expected": "SUCCESS",
+    "overall_status": "SUCCESS",
+    "extraction_run_id": "EXT_20261127_DS2_OK",
+    "transformation_run_id": "TRN_20261127_045655_e5672979",
+    "acceptance_decision": "APPROVED",
+    "pipeline_action": "PROCEED_TO_LOAD",
+    "profiling_csv": "Table,Column,Issue Type,Example,Affected Records,Planned Treatment\nstudents,name,Inconsistent whitespace,  Sofia Mendoza  ,1 (33.33%),Trim leading and trailing whitespace where appropriate (Rule S-01)",
+    "steps": {
+      "1_extraction": {
+        "output": "students: read=3, saved=3, flagged=0, status=SUCCESS\nsections: read=1, saved=1, flagged=0, status=SUCCESS\nsubjects: read=2, saved=2, flagged=0, status=SUCCESS\nassessments: read=30, saved=30, flagged=0, status=SUCCESS\nassessmentScores: read=90, saved=90, flagged=0, status=SUCCESS\nExtraction Summary Status: SUCCESS (Run ID: EXT_20261127_DS2_OK)",
+        "error": null
+      },
+      "2_handover_input": {
+        "output": "Extraction handover verified.\nExtraction run ID: EXT_20261127_DS2_OK\nstudents: 3 records\nsections: 1 records\nsubjects: 2 records\nassessments: 30 records\nassessmentScores: 90 records\nTotal records received: 126\nInput batch is ready for transformation.",
+        "error": null
+      },
+      "3_data_profiling": {
+        "output": "Profiling completed.\nExtraction run: EXT_20261127_DS2_OK\nIssue categories found: 1\nReport saved to: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\profiling\\data_quality_issues.csv",
+        "error": null
+      },
+      "4_data_cleaning": {
+        "output": "Data cleaning completed.\nsections: input=1, clean=1, rejected=0\nsubjects: input=2, clean=2, rejected=0\nstudents: input=3, clean=3, rejected=0\nassessments: input=30, clean=30, rejected=0\nassessmentScores: input=90, clean=90, rejected=0\nClean files saved in: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\cleaned\nRejected records logged in: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\logs\\rejected_records.jsonl",
+        "error": null
+      },
+      "5_transformation": {
+        "output": "",
+        "error": null
+      },
+      "6_transformation_validation": {
+        "output": "TRANSFORMATION VALIDATION SUMMARY\n---------------------------------\nOverall Status: SUCCESS\nChecks Passed: 12\nChecks Failed: 0\nCritical Failures: 0\nWarnings: 0\nValidation Log: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\logs\\transformation_validation_logs.jsonl",
+        "error": null
+      },
+      "7_transformation_acceptance": {
+        "output": "",
+        "error": null
+      },
+      "8_load_storage": {
+        "output": "[LOAD SUCCESS] Dataset 'dataset2_grade6_valid' (Run ID: TRN_20261127_045655_e5672979) loaded successfully.\n  - CSV (Term Grades):     C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset2_grade6_valid_term_grade_results.csv (18 rows)\n  - CSV (Student Summary): C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset2_grade6_valid_student_subject_results.csv (6 rows)\n  - SQLite Warehouse DB:   C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\edulite_warehouse.db\n    * term_grade_results total rows in DB:      36\n    * student_subject_results total rows in DB: 12",
+        "error": null
+      }
+    },
+    "load_summary": {
+      "dataset_name": "dataset2_grade6_valid",
+      "run_id": "TRN_20261127_045655_e5672979",
+      "term_csv": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset2_grade6_valid_term_grade_results.csv",
+      "subject_csv": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset2_grade6_valid_student_subject_results.csv",
+      "db_path": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\edulite_warehouse.db",
+      "term_rows_loaded": 18,
+      "subject_rows_loaded": 6,
+      "total_term_in_db": 36,
+      "total_subject_in_db": 12,
+      "term_rows": [
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000001",
+          "student_name": "Sofia Mendoza",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 94.0,
+          "summative_test_pct": 93.6,
+          "initial_grade": 94.08,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000001",
+          "student_name": "Sofia Mendoza",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 96.0,
+          "summative_test_pct": 94.4,
+          "initial_grade": 95.32,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000001",
+          "student_name": "Sofia Mendoza",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 96.0,
+          "summative_test_pct": 96.4,
+          "initial_grade": 95.92,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000001",
+          "student_name": "Sofia Mendoza",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 92.8,
+          "initial_grade": 92.84,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000001",
+          "student_name": "Sofia Mendoza",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 94.0,
+          "summative_test_pct": 93.6,
+          "initial_grade": 94.08,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000001",
+          "student_name": "Sofia Mendoza",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 95.0,
+          "performance_task_pct": 96.0,
+          "summative_test_pct": 94.4,
+          "initial_grade": 95.32,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000002",
+          "student_name": "Lucas Villanueva",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 85.0,
+          "performance_task_pct": 84.0,
+          "summative_test_pct": 83.6,
+          "initial_grade": 84.08,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000002",
+          "student_name": "Lucas Villanueva",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 85.0,
+          "performance_task_pct": 86.0,
+          "summative_test_pct": 86.4,
+          "initial_grade": 85.92,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000002",
+          "student_name": "Lucas Villanueva",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 88.0,
+          "summative_test_pct": 87.2,
+          "initial_grade": 88.16,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000002",
+          "student_name": "Lucas Villanueva",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 85.0,
+          "performance_task_pct": 88.0,
+          "summative_test_pct": 87.2,
+          "initial_grade": 87.16,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000002",
+          "student_name": "Lucas Villanueva",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 88.0,
+          "summative_test_pct": 89.2,
+          "initial_grade": 88.76,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000002",
+          "student_name": "Lucas Villanueva",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 92.0,
+          "summative_test_pct": 90.8,
+          "initial_grade": 91.24,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000003",
+          "student_name": "Andrea Bautista",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 80.0,
+          "performance_task_pct": 80.0,
+          "summative_test_pct": 80.0,
+          "initial_grade": 80.0,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000003",
+          "student_name": "Andrea Bautista",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 80.0,
+          "performance_task_pct": 82.0,
+          "summative_test_pct": 82.8,
+          "initial_grade": 81.84,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000003",
+          "student_name": "Andrea Bautista",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 85.0,
+          "performance_task_pct": 84.0,
+          "summative_test_pct": 83.6,
+          "initial_grade": 84.08,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000003",
+          "student_name": "Andrea Bautista",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 1,
+          "status": "COMPLETE",
+          "written_work_pct": 85.0,
+          "performance_task_pct": 84.0,
+          "summative_test_pct": 85.6,
+          "initial_grade": 84.68,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000003",
+          "student_name": "Andrea Bautista",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 2,
+          "status": "COMPLETE",
+          "written_work_pct": 85.0,
+          "performance_task_pct": 88.0,
+          "summative_test_pct": 87.2,
+          "initial_grade": 87.16,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000003",
+          "student_name": "Andrea Bautista",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term": 3,
+          "status": "COMPLETE",
+          "written_work_pct": 90.0,
+          "performance_task_pct": 88.0,
+          "summative_test_pct": 89.2,
+          "initial_grade": 88.76,
+          "term_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        }
+      ],
+      "subject_rows": [
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000001",
+          "student_name": "Sofia Mendoza",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term1_initial_grade": 94.08,
+          "term2_initial_grade": 95.32,
+          "term3_initial_grade": 95.92,
+          "average_initial_grade": 95.11,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000001",
+          "student_name": "Sofia Mendoza",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term1_initial_grade": 92.84,
+          "term2_initial_grade": 94.08,
+          "term3_initial_grade": 95.32,
+          "average_initial_grade": 94.08,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000002",
+          "student_name": "Lucas Villanueva",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term1_initial_grade": 84.08,
+          "term2_initial_grade": 85.92,
+          "term3_initial_grade": 88.16,
+          "average_initial_grade": 86.05,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000002",
+          "student_name": "Lucas Villanueva",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term1_initial_grade": 87.16,
+          "term2_initial_grade": 88.76,
+          "term3_initial_grade": 91.24,
+          "average_initial_grade": 89.05,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000003",
+          "student_name": "Andrea Bautista",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000001",
+          "subject_name": "English 6",
+          "term1_initial_grade": 80.0,
+          "term2_initial_grade": 81.84,
+          "term3_initial_grade": 84.08,
+          "average_initial_grade": 81.97,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        },
+        {
+          "dataset_name": "dataset2_grade6_valid",
+          "run_id": "TRN_20261127_045655_e5672979",
+          "student_id": "672020000000000000000003",
+          "student_name": "Andrea Bautista",
+          "grade_level": 6,
+          "section_name": "Rizal",
+          "subject_id": "672010000000000000000002",
+          "subject_name": "Filipino 6",
+          "term1_initial_grade": 84.68,
+          "term2_initial_grade": 87.16,
+          "term3_initial_grade": 88.76,
+          "average_initial_grade": 86.87,
+          "final_grade_status": "AWAITING_TRANSMUTATION",
+          "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+        }
+      ]
+    }
+  },
+  "ds2_failed": {
+    "scenario": "Dataset 2 (Grade 6 - Rizal) \u2014 Failed ETL",
+    "dataset_name": "dataset2_grade6_failed",
+    "expected": "FAILED",
+    "overall_status": "FAILED",
+    "extraction_run_id": "EXT_20261127_DS2_FAIL",
+    "transformation_run_id": "TRN_20261127_045655_36ba52fa",
+    "acceptance_decision": "REJECTED",
+    "pipeline_action": "STOP_AND_QUARANTINE",
+    "critical_failures": [
+      "No transformed output records were generated."
+    ],
+    "rejected_records": [
+      {
+        "timestamp": "2026-11-27T04:56:55.252462+00:00",
+        "table": "students",
+        "record_index": 0,
+        "record_id": "672020000000000000000001",
+        "reasons": [
+          "C-03: Grade must be an integer"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.252784+00:00",
+        "table": "assessments",
+        "record_index": 0,
+        "record_id": "672030000000000000000001",
+        "reasons": [
+          "C-01: Missing required value: totalItems"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.253409+00:00",
+        "table": "assessmentScores",
+        "record_index": 0,
+        "record_id": "672040000000000000000001",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.253688+00:00",
+        "table": "assessmentScores",
+        "record_index": 3,
+        "record_id": "672040000000000000000004",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.254041+00:00",
+        "table": "assessmentScores",
+        "record_index": 6,
+        "record_id": "672040000000000000000007",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.254313+00:00",
+        "table": "assessmentScores",
+        "record_index": 9,
+        "record_id": "67204000000000000000000a",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.254581+00:00",
+        "table": "assessmentScores",
+        "record_index": 12,
+        "record_id": "67204000000000000000000d",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.255245+00:00",
+        "table": "assessmentScores",
+        "record_index": 15,
+        "record_id": "672040000000000000000010",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.255616+00:00",
+        "table": "assessmentScores",
+        "record_index": 18,
+        "record_id": "672040000000000000000013",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.255942+00:00",
+        "table": "assessmentScores",
+        "record_index": 21,
+        "record_id": "672040000000000000000016",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.256209+00:00",
+        "table": "assessmentScores",
+        "record_index": 24,
+        "record_id": "672040000000000000000019",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.256446+00:00",
+        "table": "assessmentScores",
+        "record_index": 27,
+        "record_id": "67204000000000000000001c",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.256725+00:00",
+        "table": "assessmentScores",
+        "record_index": 30,
+        "record_id": "67204000000000000000001f",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.256967+00:00",
+        "table": "assessmentScores",
+        "record_index": 33,
+        "record_id": "672040000000000000000022",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.257215+00:00",
+        "table": "assessmentScores",
+        "record_index": 36,
+        "record_id": "672040000000000000000025",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.257462+00:00",
+        "table": "assessmentScores",
+        "record_index": 39,
+        "record_id": "672040000000000000000028",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.257778+00:00",
+        "table": "assessmentScores",
+        "record_index": 42,
+        "record_id": "67204000000000000000002b",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.258043+00:00",
+        "table": "assessmentScores",
+        "record_index": 45,
+        "record_id": "67204000000000000000002e",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.258298+00:00",
+        "table": "assessmentScores",
+        "record_index": 48,
+        "record_id": "672040000000000000000031",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.258525+00:00",
+        "table": "assessmentScores",
+        "record_index": 51,
+        "record_id": "672040000000000000000034",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.258790+00:00",
+        "table": "assessmentScores",
+        "record_index": 54,
+        "record_id": "672040000000000000000037",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.259067+00:00",
+        "table": "assessmentScores",
+        "record_index": 57,
+        "record_id": "67204000000000000000003a",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.259315+00:00",
+        "table": "assessmentScores",
+        "record_index": 60,
+        "record_id": "67204000000000000000003d",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.259599+00:00",
+        "table": "assessmentScores",
+        "record_index": 63,
+        "record_id": "672040000000000000000040",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.260278+00:00",
+        "table": "assessmentScores",
+        "record_index": 66,
+        "record_id": "672040000000000000000043",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.260751+00:00",
+        "table": "assessmentScores",
+        "record_index": 69,
+        "record_id": "672040000000000000000046",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.261113+00:00",
+        "table": "assessmentScores",
+        "record_index": 72,
+        "record_id": "672040000000000000000049",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.261752+00:00",
+        "table": "assessmentScores",
+        "record_index": 75,
+        "record_id": "67204000000000000000004c",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.262624+00:00",
+        "table": "assessmentScores",
+        "record_index": 78,
+        "record_id": "67204000000000000000004f",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.263273+00:00",
+        "table": "assessmentScores",
+        "record_index": 81,
+        "record_id": "672040000000000000000052",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.263756+00:00",
+        "table": "assessmentScores",
+        "record_index": 84,
+        "record_id": "672040000000000000000055",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.264150+00:00",
+        "table": "assessmentScores",
+        "record_index": 87,
+        "record_id": "672040000000000000000058",
+        "reasons": [
+          "C-05: studentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.264628+00:00",
+        "table": "assessmentScores",
+        "record_index": 0,
+        "record_id": "672040000000000000000002",
+        "reasons": [
+          "C-05: assessmentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.265088+00:00",
+        "table": "assessmentScores",
+        "record_index": 1,
+        "record_id": "672040000000000000000003",
+        "reasons": [
+          "C-05: assessmentId does not match an existing parent record"
+        ],
+        "action": "REJECTED_FROM_CLEAN_OUTPUT"
+      }
+    ],
+    "quarantine_records": [
+      {
+        "timestamp": "2026-11-27T04:56:55.271283+00:00",
+        "batch_id": "BATCH_B0D6BC3F9E8F",
+        "rule_id": "TR-002",
+        "rejection_reason": "Assigned subject was not found",
+        "record_reference": {
+          "student_id": "672020000000000000000002",
+          "subject_id": "6720deadbeefdeadbeefdead",
+          "term": 1
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.271795+00:00",
+        "batch_id": "BATCH_B0D6BC3F9E8F",
+        "rule_id": "TR-002",
+        "rejection_reason": "Assigned subject was not found",
+        "record_reference": {
+          "student_id": "672020000000000000000002",
+          "subject_id": "6720deadbeefdeadbeefdead",
+          "term": 2
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.272080+00:00",
+        "batch_id": "BATCH_B0D6BC3F9E8F",
+        "rule_id": "TR-002",
+        "rejection_reason": "Assigned subject was not found",
+        "record_reference": {
+          "student_id": "672020000000000000000002",
+          "subject_id": "6720deadbeefdeadbeefdead",
+          "term": 3
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.272390+00:00",
+        "batch_id": "BATCH_B0D6BC3F9E8F",
+        "rule_id": "TR-002",
+        "rejection_reason": "Assigned subject was not found",
+        "record_reference": {
+          "student_id": "672020000000000000000003",
+          "subject_id": "6720deadbeefdeadbeefdead",
+          "term": 1
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.272647+00:00",
+        "batch_id": "BATCH_B0D6BC3F9E8F",
+        "rule_id": "TR-002",
+        "rejection_reason": "Assigned subject was not found",
+        "record_reference": {
+          "student_id": "672020000000000000000003",
+          "subject_id": "6720deadbeefdeadbeefdead",
+          "term": 2
+        }
+      },
+      {
+        "timestamp": "2026-11-27T04:56:55.272907+00:00",
+        "batch_id": "BATCH_B0D6BC3F9E8F",
+        "rule_id": "TR-002",
+        "rejection_reason": "Assigned subject was not found",
+        "record_reference": {
+          "student_id": "672020000000000000000003",
+          "subject_id": "6720deadbeefdeadbeefdead",
+          "term": 3
+        }
+      }
+    ],
+    "validation_log": {
+      "validation_timestamp": "2026-11-27T04:56:55.276111+00:00",
+      "overall_status": "FAILED",
+      "checks_total": 12,
+      "checks_passed": 8,
+      "checks_failed": 4,
+      "critical_failures": 4,
+      "non_critical_failures": 0,
+      "term_result_count": 1,
+      "student_subject_result_count": 0,
+      "excluded_record_count": 2,
+      "validation_results": [
+        {
+          "check_name": "Output File Check",
+          "target": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\transformed\\student_subject_results.json",
+          "purpose": "Ensure the transformed output file is available and readable.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "File exists and contains 0 records."
+        },
+        {
+          "check_name": "Output File Check",
+          "target": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\transformed\\term_grade_results.json",
+          "purpose": "Ensure the transformed output file is available and readable.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "File exists and contains 1 records."
+        },
+        {
+          "check_name": "Output File Check",
+          "target": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\transformed\\excluded_records.json",
+          "purpose": "Ensure the transformed output file is available and readable.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "File exists and contains 2 records."
+        },
+        {
+          "check_name": "Required Field Check",
+          "target": "term_grade_results.json",
+          "purpose": "Ensure required student, subject, and term values are present.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "All required fields are present."
+        },
+        {
+          "check_name": "Key Uniqueness Check",
+          "target": "term_grade_results.json",
+          "purpose": "Prevent duplicate results for the same student, subject, and term.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "No duplicate student-subject-term combinations found."
+        },
+        {
+          "check_name": "Term Validity Check",
+          "target": "term_grade_results.json.term",
+          "purpose": "Ensure results use a valid EduLITE academic term.",
+          "severity": "CRITICAL",
+          "status": "FAILED",
+          "details": "Record 0: invalid term 99"
+        },
+        {
+          "check_name": "Student Referential Integrity",
+          "target": "student_id",
+          "purpose": "Ensure transformed results reference existing students.",
+          "severity": "CRITICAL",
+          "status": "FAILED",
+          "details": "Record 0: 67202000000000000002"
+        },
+        {
+          "check_name": "Subject Referential Integrity",
+          "target": "subject_id",
+          "purpose": "Ensure transformed results reference existing subjects.",
+          "severity": "CRITICAL",
+          "status": "FAILED",
+          "details": "Record 0: 6720deadbeefdeadbeefdead"
+        },
+        {
+          "check_name": "Data Type Check",
+          "target": "Transformed JSON outputs",
+          "purpose": "Ensure identifiers, terms, and grade values use expected data types.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "All checked fields follow the expected data types."
+        },
+        {
+          "check_name": "Percentage Range Check",
+          "target": "Assessment percentage fields",
+          "purpose": "Prevent calculated percentages outside the valid 0\u2013100 range.",
+          "severity": "CRITICAL",
+          "status": "FAILED",
+          "details": "term_grade_results.json record 0: components.written_work.percentage = 145.5"
+        },
+        {
+          "check_name": "Initial Grade Check",
+          "target": "term_grade_results.json.initial_grade",
+          "purpose": "Verify that Initial Grade equals the sum of its weighted components.",
+          "severity": "CRITICAL",
+          "status": "PASSED",
+          "details": "Initial Grade calculation passed for 0 records."
+        },
+        {
+          "check_name": "Excluded Record Check",
+          "target": "excluded_records.json",
+          "purpose": "Ensure excluded records have documented reasons.",
+          "severity": "NON-CRITICAL",
+          "status": "PASSED",
+          "details": "All excluded records contain a reason."
+        }
+      ]
+    },
+    "steps": {
+      "1_extraction": {
+        "output": "students: read=3, saved=3, flagged=0, status=SUCCESS\nsections: read=1, saved=1, flagged=0, status=SUCCESS\nsubjects: read=2, saved=2, flagged=0, status=SUCCESS\nassessments: read=30, saved=30, flagged=1, status=FAILED\nassessmentScores: read=91, saved=91, flagged=0, status=SUCCESS\nExtraction Summary Status: FAILED (Run ID: EXT_20261127_DS2_FAIL)\nERROR: One or more collection extraction or validation checks failed. Handover is blocked.",
+        "error": null
+      },
+      "2_handover_input": {
+        "output": "[EXCEPTION] RuntimeError: No successful extraction batch was found. Run and verify Stage 1 before starting Stage 2.",
+        "error": "RuntimeError: No successful extraction batch was found. Run and verify Stage 1 before starting Stage 2."
+      },
+      "3_data_cleaning": {
+        "output": "Data cleaning completed.\nsections: input=1, clean=1, rejected=0\nsubjects: input=2, clean=2, rejected=0\nstudents: input=3, clean=2, rejected=1\nassessments: input=30, clean=29, rejected=1\nassessmentScores: input=91, clean=59, rejected=32\nClean files saved in: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\cleaned\nRejected records logged in: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\logs\\rejected_records.jsonl",
+        "error": null
+      },
+      "4_transformation": {
+        "output": "",
+        "error": null
+      },
+      "5_transformation_validation": {
+        "output": "TRANSFORMATION VALIDATION SUMMARY\n---------------------------------\nOverall Status: FAILED\nChecks Passed: 8\nChecks Failed: 4\nCritical Failures: 4\nWarnings: 0\nValidation Log: C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\logs\\transformation_validation_logs.jsonl\n[EXCEPTION] ValueError: Transformation validation failed. Resolve critical errors before loading.",
+        "error": "ValueError: Transformation validation failed. Resolve critical errors before loading."
+      },
+      "6_transformation_acceptance": {
+        "output": "",
+        "error": null
+      },
+      "7_load_storage_attempt": {
+        "output": "[EXCEPTION] RuntimeError: Load blocked: approved manifest not found for TRN_20261127_045655_36ba52fa.",
+        "error": "RuntimeError: Load blocked: approved manifest not found for TRN_20261127_045655_36ba52fa."
+      }
+    }
+  },
+  "storage": {
+    "db_path": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\edulite_warehouse.db",
+    "db_size_bytes": 24576,
+    "db_term_count": 36,
+    "db_subject_count": 12,
+    "db_subject_rows": [
+      {
+        "id": 1,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000001",
+        "student_name": "Juan Dela Cruz",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term1_initial_grade": 88.16,
+        "term2_initial_grade": 90.0,
+        "term3_initial_grade": 91.84,
+        "average_initial_grade": 90.0,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 2,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000001",
+        "student_name": "Juan Dela Cruz",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term1_initial_grade": 91.24,
+        "term2_initial_grade": 92.84,
+        "term3_initial_grade": 95.32,
+        "average_initial_grade": 93.13,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 3,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000002",
+        "student_name": "Maria Santos",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term1_initial_grade": 91.84,
+        "term2_initial_grade": 92.84,
+        "term3_initial_grade": 94.08,
+        "average_initial_grade": 92.92,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 4,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000002",
+        "student_name": "Maria Santos",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term1_initial_grade": 90.0,
+        "term2_initial_grade": 91.24,
+        "term3_initial_grade": 91.84,
+        "average_initial_grade": 91.03,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 5,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000003",
+        "student_name": "Miguel Reyes",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term1_initial_grade": 78.16,
+        "term2_initial_grade": 80.0,
+        "term3_initial_grade": 84.08,
+        "average_initial_grade": 80.75,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 6,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000003",
+        "student_name": "Miguel Reyes",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term1_initial_grade": 81.84,
+        "term2_initial_grade": 84.68,
+        "term3_initial_grade": 88.16,
+        "average_initial_grade": 84.89,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 7,
+        "dataset_name": "dataset2_grade6_valid",
+        "run_id": "TRN_20261127_045655_e5672979",
+        "student_id": "672020000000000000000001",
+        "student_name": "Sofia Mendoza",
+        "grade_level": 6,
+        "section_name": "Rizal",
+        "subject_id": "672010000000000000000001",
+        "subject_name": "English 6",
+        "term1_initial_grade": 94.08,
+        "term2_initial_grade": 95.32,
+        "term3_initial_grade": 95.92,
+        "average_initial_grade": 95.11,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+      },
+      {
+        "id": 8,
+        "dataset_name": "dataset2_grade6_valid",
+        "run_id": "TRN_20261127_045655_e5672979",
+        "student_id": "672020000000000000000001",
+        "student_name": "Sofia Mendoza",
+        "grade_level": 6,
+        "section_name": "Rizal",
+        "subject_id": "672010000000000000000002",
+        "subject_name": "Filipino 6",
+        "term1_initial_grade": 92.84,
+        "term2_initial_grade": 94.08,
+        "term3_initial_grade": 95.32,
+        "average_initial_grade": 94.08,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+      },
+      {
+        "id": 9,
+        "dataset_name": "dataset2_grade6_valid",
+        "run_id": "TRN_20261127_045655_e5672979",
+        "student_id": "672020000000000000000002",
+        "student_name": "Lucas Villanueva",
+        "grade_level": 6,
+        "section_name": "Rizal",
+        "subject_id": "672010000000000000000001",
+        "subject_name": "English 6",
+        "term1_initial_grade": 84.08,
+        "term2_initial_grade": 85.92,
+        "term3_initial_grade": 88.16,
+        "average_initial_grade": 86.05,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+      },
+      {
+        "id": 10,
+        "dataset_name": "dataset2_grade6_valid",
+        "run_id": "TRN_20261127_045655_e5672979",
+        "student_id": "672020000000000000000002",
+        "student_name": "Lucas Villanueva",
+        "grade_level": 6,
+        "section_name": "Rizal",
+        "subject_id": "672010000000000000000002",
+        "subject_name": "Filipino 6",
+        "term1_initial_grade": 87.16,
+        "term2_initial_grade": 88.76,
+        "term3_initial_grade": 91.24,
+        "average_initial_grade": 89.05,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+      },
+      {
+        "id": 11,
+        "dataset_name": "dataset2_grade6_valid",
+        "run_id": "TRN_20261127_045655_e5672979",
+        "student_id": "672020000000000000000003",
+        "student_name": "Andrea Bautista",
+        "grade_level": 6,
+        "section_name": "Rizal",
+        "subject_id": "672010000000000000000001",
+        "subject_name": "English 6",
+        "term1_initial_grade": 80.0,
+        "term2_initial_grade": 81.84,
+        "term3_initial_grade": 84.08,
+        "average_initial_grade": 81.97,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+      },
+      {
+        "id": 12,
+        "dataset_name": "dataset2_grade6_valid",
+        "run_id": "TRN_20261127_045655_e5672979",
+        "student_id": "672020000000000000000003",
+        "student_name": "Andrea Bautista",
+        "grade_level": 6,
+        "section_name": "Rizal",
+        "subject_id": "672010000000000000000002",
+        "subject_name": "Filipino 6",
+        "term1_initial_grade": 84.68,
+        "term2_initial_grade": 87.16,
+        "term3_initial_grade": 88.76,
+        "average_initial_grade": 86.87,
+        "final_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.211306+00:00"
+      }
+    ],
+    "db_term_sample": [
+      {
+        "id": 1,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000001",
+        "student_name": "Juan Dela Cruz",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term": 1,
+        "status": "COMPLETE",
+        "written_work_pct": 90.0,
+        "performance_task_pct": 88.0,
+        "summative_test_pct": 87.2,
+        "initial_grade": 88.16,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 2,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000001",
+        "student_name": "Juan Dela Cruz",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term": 2,
+        "status": "COMPLETE",
+        "written_work_pct": 90.0,
+        "performance_task_pct": 90.0,
+        "summative_test_pct": 90.0,
+        "initial_grade": 90.0,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 3,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000001",
+        "student_name": "Juan Dela Cruz",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term": 3,
+        "status": "COMPLETE",
+        "written_work_pct": 90.0,
+        "performance_task_pct": 92.0,
+        "summative_test_pct": 92.8,
+        "initial_grade": 91.84,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 4,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000001",
+        "student_name": "Juan Dela Cruz",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term": 1,
+        "status": "COMPLETE",
+        "written_work_pct": 90.0,
+        "performance_task_pct": 92.0,
+        "summative_test_pct": 90.8,
+        "initial_grade": 91.24,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 5,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000001",
+        "student_name": "Juan Dela Cruz",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term": 2,
+        "status": "COMPLETE",
+        "written_work_pct": 95.0,
+        "performance_task_pct": 92.0,
+        "summative_test_pct": 92.8,
+        "initial_grade": 92.84,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 6,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000001",
+        "student_name": "Juan Dela Cruz",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term": 3,
+        "status": "COMPLETE",
+        "written_work_pct": 95.0,
+        "performance_task_pct": 96.0,
+        "summative_test_pct": 94.4,
+        "initial_grade": 95.32,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 7,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000002",
+        "student_name": "Maria Santos",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term": 1,
+        "status": "COMPLETE",
+        "written_work_pct": 90.0,
+        "performance_task_pct": 92.0,
+        "summative_test_pct": 92.8,
+        "initial_grade": 91.84,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 8,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000002",
+        "student_name": "Maria Santos",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term": 2,
+        "status": "COMPLETE",
+        "written_work_pct": 95.0,
+        "performance_task_pct": 92.0,
+        "summative_test_pct": 92.8,
+        "initial_grade": 92.84,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 9,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000002",
+        "student_name": "Maria Santos",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000001",
+        "subject_name": "Mathematics 4",
+        "term": 3,
+        "status": "COMPLETE",
+        "written_work_pct": 95.0,
+        "performance_task_pct": 94.0,
+        "summative_test_pct": 93.6,
+        "initial_grade": 94.08,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 10,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000002",
+        "student_name": "Maria Santos",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term": 1,
+        "status": "COMPLETE",
+        "written_work_pct": 90.0,
+        "performance_task_pct": 90.0,
+        "summative_test_pct": 90.0,
+        "initial_grade": 90.0,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 11,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000002",
+        "student_name": "Maria Santos",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term": 2,
+        "status": "COMPLETE",
+        "written_work_pct": 90.0,
+        "performance_task_pct": 92.0,
+        "summative_test_pct": 90.8,
+        "initial_grade": 91.24,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "id": 12,
+        "dataset_name": "dataset1_grade4_valid",
+        "run_id": "TRN_20261127_045655_7b62d3c2",
+        "student_id": "671020000000000000000002",
+        "student_name": "Maria Santos",
+        "grade_level": 4,
+        "section_name": "Sampaguita",
+        "subject_id": "671010000000000000000002",
+        "subject_name": "Science 4",
+        "term": 3,
+        "status": "COMPLETE",
+        "written_work_pct": 90.0,
+        "performance_task_pct": 92.0,
+        "summative_test_pct": 92.8,
+        "initial_grade": 91.84,
+        "term_grade_status": "AWAITING_TRANSMUTATION",
+        "loaded_at": "2026-11-27T04:56:55.031557+00:00"
+      }
+    ],
+    "csv_files": [
+      {
+        "name": "dataset1_grade4_valid_student_subject_results.csv",
+        "path": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset1_grade4_valid_student_subject_results.csv",
+        "size_bytes": 1525,
+        "preview": "dataset_name,run_id,student_id,student_name,grade_level,section_name,subject_id,subject_name,term1_initial_grade,term2_initial_grade,term3_initial_grade,average_initial_grade,final_grade_status,loaded_at\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000001,Juan Dela Cruz,4,Sampaguita,671010000000000000000001,Mathematics 4,88.16,90.0,91.84,90.0,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000001,Juan Dela Cruz,4,Sampaguita,671010000000000000000002,Science 4,91.24,92.84,95.32,93.13,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000002,Maria Santos,4,Sampaguita,671010000000000000000001,Mathematics 4,91.84,92.84,94.08,92.92,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000002,Maria Santos,4,Sampaguita,671010000000000000000002,Science 4,90.0,91.24,91.84,91.03,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000003,Miguel Reyes,4,Sampaguita,671010000000000000000001,Mathematics 4,78.16,80.0,84.08,80.75,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000003,Miguel Reyes,4,Sampaguita,671010000000000000000002,Science 4,81.84,84.68,88.16,84.89,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "name": "dataset1_grade4_valid_term_grade_results.csv",
+        "path": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset1_grade4_valid_term_grade_results.csv",
+        "size_bytes": 4318,
+        "preview": "dataset_name,run_id,student_id,student_name,grade_level,section_name,subject_id,subject_name,term,status,written_work_pct,performance_task_pct,summative_test_pct,initial_grade,term_grade_status,loaded_at\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000001,Juan Dela Cruz,4,Sampaguita,671010000000000000000001,Mathematics 4,1,COMPLETE,90.0,88.0,87.2,88.16,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000001,Juan Dela Cruz,4,Sampaguita,671010000000000000000001,Mathematics 4,2,COMPLETE,90.0,90.0,90.0,90.0,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000001,Juan Dela Cruz,4,Sampaguita,671010000000000000000001,Mathematics 4,3,COMPLETE,90.0,92.0,92.8,91.84,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000001,Juan Dela Cruz,4,Sampaguita,671010000000000000000002,Science 4,1,COMPLETE,90.0,92.0,90.8,91.24,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000001,Juan Dela Cruz,4,Sampaguita,671010000000000000000002,Science 4,2,COMPLETE,95.0,92.0,92.8,92.84,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000001,Juan Dela Cruz,4,Sampaguita,671010000000000000000002,Science 4,3,COMPLETE,95.0,96.0,94.4,95.32,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00\ndataset1_grade4_valid,TRN_20261127_045655_7b62d3c2,671020000000000000000002,Maria Santos,4,Sampaguita,671010000000000000000001,Mathematics 4,1,COMPLETE,90.0,92.0,92.8,91.84,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.031557+00:00"
+      },
+      {
+        "name": "dataset2_grade6_valid_student_subject_results.csv",
+        "path": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset2_grade6_valid_student_subject_results.csv",
+        "size_bytes": 1501,
+        "preview": "dataset_name,run_id,student_id,student_name,grade_level,section_name,subject_id,subject_name,term1_initial_grade,term2_initial_grade,term3_initial_grade,average_initial_grade,final_grade_status,loaded_at\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000001,Sofia Mendoza,6,Rizal,672010000000000000000001,English 6,94.08,95.32,95.92,95.11,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000001,Sofia Mendoza,6,Rizal,672010000000000000000002,Filipino 6,92.84,94.08,95.32,94.08,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000002,Lucas Villanueva,6,Rizal,672010000000000000000001,English 6,84.08,85.92,88.16,86.05,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000002,Lucas Villanueva,6,Rizal,672010000000000000000002,Filipino 6,87.16,88.76,91.24,89.05,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000003,Andrea Bautista,6,Rizal,672010000000000000000001,English 6,80.0,81.84,84.08,81.97,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000003,Andrea Bautista,6,Rizal,672010000000000000000002,Filipino 6,84.68,87.16,88.76,86.87,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00"
+      },
+      {
+        "name": "dataset2_grade6_valid_term_grade_results.csv",
+        "path": "C:\\Users\\Marriel\\OneDrive\\Documents\\kila andrae\\Data_Pipeline\\pipeline\\data\\storage\\csv\\dataset2_grade6_valid_term_grade_results.csv",
+        "size_bytes": 4239,
+        "preview": "dataset_name,run_id,student_id,student_name,grade_level,section_name,subject_id,subject_name,term,status,written_work_pct,performance_task_pct,summative_test_pct,initial_grade,term_grade_status,loaded_at\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000001,Sofia Mendoza,6,Rizal,672010000000000000000001,English 6,1,COMPLETE,95.0,94.0,93.6,94.08,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000001,Sofia Mendoza,6,Rizal,672010000000000000000001,English 6,2,COMPLETE,95.0,96.0,94.4,95.32,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000001,Sofia Mendoza,6,Rizal,672010000000000000000001,English 6,3,COMPLETE,95.0,96.0,96.4,95.92,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000001,Sofia Mendoza,6,Rizal,672010000000000000000002,Filipino 6,1,COMPLETE,95.0,92.0,92.8,92.84,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000001,Sofia Mendoza,6,Rizal,672010000000000000000002,Filipino 6,2,COMPLETE,95.0,94.0,93.6,94.08,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000001,Sofia Mendoza,6,Rizal,672010000000000000000002,Filipino 6,3,COMPLETE,95.0,96.0,94.4,95.32,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00\ndataset2_grade6_valid,TRN_20261127_045655_e5672979,672020000000000000000002,Lucas Villanueva,6,Rizal,672010000000000000000001,English 6,1,COMPLETE,85.0,84.0,83.6,84.08,AWAITING_TRANSMUTATION,2026-11-27T04:56:55.211306+00:00"
+      }
+    ]
+  }
+}

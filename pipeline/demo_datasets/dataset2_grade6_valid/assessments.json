@@ -1,0 +1,800 @@
+[
+  {
+    "_id": {
+      "$oid": "672030000000000000000001"
+    },
+    "name": "English 6 T1 Written Work 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000002"
+    },
+    "name": "English 6 T1 Performance Task 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000003"
+    },
+    "name": "English 6 T1 Summative Test 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000004"
+    },
+    "name": "English 6 T1 Summative Test 2",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000005"
+    },
+    "name": "English 6 T1 Term Exam",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000006"
+    },
+    "name": "English 6 T2 Written Work 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000007"
+    },
+    "name": "English 6 T2 Performance Task 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000008"
+    },
+    "name": "English 6 T2 Summative Test 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000009"
+    },
+    "name": "English 6 T2 Summative Test 2",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000000a"
+    },
+    "name": "English 6 T2 Term Exam",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000000b"
+    },
+    "name": "English 6 T3 Written Work 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000000c"
+    },
+    "name": "English 6 T3 Performance Task 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000000d"
+    },
+    "name": "English 6 T3 Summative Test 1",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000000e"
+    },
+    "name": "English 6 T3 Summative Test 2",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000000f"
+    },
+    "name": "English 6 T3 Term Exam",
+    "subjectId": {
+      "$oid": "672010000000000000000001"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000010"
+    },
+    "name": "Filipino 6 T1 Written Work 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000011"
+    },
+    "name": "Filipino 6 T1 Performance Task 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000012"
+    },
+    "name": "Filipino 6 T1 Summative Test 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000013"
+    },
+    "name": "Filipino 6 T1 Summative Test 2",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000014"
+    },
+    "name": "Filipino 6 T1 Term Exam",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 1,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-08-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000015"
+    },
+    "name": "Filipino 6 T2 Written Work 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000016"
+    },
+    "name": "Filipino 6 T2 Performance Task 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000017"
+    },
+    "name": "Filipino 6 T2 Summative Test 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000018"
+    },
+    "name": "Filipino 6 T2 Summative Test 2",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "672030000000000000000019"
+    },
+    "name": "Filipino 6 T2 Term Exam",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 2,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-10-15T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000001a"
+    },
+    "name": "Filipino 6 T3 Written Work 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 20,
+    "category": "written_work",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000001b"
+    },
+    "name": "Filipino 6 T3 Performance Task 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "performance_task",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000001c"
+    },
+    "name": "Filipino 6 T3 Summative Test 1",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000001d"
+    },
+    "name": "Filipino 6 T3 Summative Test 2",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 30,
+    "category": "summative_test",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 2
+  },
+  {
+    "_id": {
+      "$oid": "67203000000000000000001e"
+    },
+    "name": "Filipino 6 T3 Term Exam",
+    "subjectId": {
+      "$oid": "672010000000000000000002"
+    },
+    "totalItems": 50,
+    "category": "term_exam",
+    "term": 3,
+    "classSections": [
+      {
+        "grade": 6,
+        "sectionId": {
+          "$oid": "672000000000000000000001"
+        }
+      }
+    ],
+    "date": {
+      "$date": "2026-11-20T00:00:00Z"
+    },
+    "ownerId": {
+      "$oid": "6720aaaaaaaaaaaaaaaaaaaa"
+    },
+    "sequence": 1
+  }
+]

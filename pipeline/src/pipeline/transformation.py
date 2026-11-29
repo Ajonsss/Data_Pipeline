@@ -93,10 +93,6 @@ def cleaned_input_quality(data):
         "cleaned_input_missing_required_values": sum(
             sum(by_field.values()) for by_field in missing_by_collection.values()
         ),
-        "cleaned_assessments_missing_optional_date": sum(
-            "date" not in item or reporting_missing(item.get("date"))
-            for item in data["assessments"]
-        ),
     }
 
 VALID_CATEGORIES = {
@@ -1529,11 +1525,6 @@ def transform_data():
         print(
             "  Missing REQUIRED field values in cleaned input: "
             f"{input_quality['cleaned_input_missing_required_values']}",
-            flush=True,
-        )
-        print(
-            "  Missing optional assessment date (informational): "
-            f"{input_quality['cleaned_assessments_missing_optional_date']}",
             flush=True,
         )
 

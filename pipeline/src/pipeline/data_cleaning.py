@@ -153,12 +153,6 @@ def missing_field_summary(table, records):
         "missing_required_field_values": sum(counts.values()),
         "records_with_missing_required": affected_records,
         "missing_required_by_field": counts,
-        "missing_optional_date": (
-            sum(
-                "date" not in record or missing(record.get("date"))
-                for record in records if isinstance(record, dict)
-            ) if table == "assessments" else 0
-        ),
     }
 
 
@@ -400,11 +394,6 @@ def main():
             f"in {counts['records_with_missing_required']} record(s); "
             f"by field: {field_details}"
         )
-        if table == "assessments":
-            print(
-                f"  Missing optional date={counts['missing_optional_date']} "
-                "(not rejected solely for this)"
-            )
     print(
         "CLEANING TOTALS: "
         f"input={sum(row['input_records'] for row in summary.values())}, "

@@ -288,15 +288,10 @@ def missing_field_summary(data):
                 if field not in record or missing(record.get(field)):
                     per_field[field] = per_field.get(field, 0) + 1
                     affected.add(index)
-        optional_date_missing = (
-            sum("date" not in record or missing(record.get("date")) for record in records)
-            if table == "assessments" else 0
-        )
         result[table] = {
             "missing_required_field_values": sum(per_field.values()),
             "records_with_missing_required": len(affected),
             "missing_required_by_field": per_field,
-            "missing_optional_date": optional_date_missing,
         }
     return result
 
@@ -358,11 +353,6 @@ def main():
             f"  {table}: missing_required_values={quality['missing_required_field_values']}, "
             f"affected_records={quality['records_with_missing_required']} ({details})"
         )
-        if table == "assessments":
-            print(
-                f"    Missing optional date: {quality['missing_optional_date']} "
-                "(informational; not a rejection)"
-            )
     print(
         f"  TOTAL missing required field values: "
         f"{sum(row['missing_required_field_values'] for row in missing_summary.values())}"

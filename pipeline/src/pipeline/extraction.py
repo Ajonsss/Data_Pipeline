@@ -39,10 +39,6 @@ REQUIRED_IDENTIFIERS = {
 
 COLLECTIONS = list(REQUIRED_FIELDS)
 
-# Informational only: the date of an assessment is not a required field.
-# A missing date is displayed and logged, but never adds to records_rejected.
-OPTIONAL_FIELDS_TO_REPORT = {"assessments": ("date",)}
-
 
 def missing_value(value):
     """Treat missing, null, and blank strings as missing required values."""
@@ -88,10 +84,11 @@ def timestamp():
 
 
 def write_log(metadata):
-    """Append a JSONL entry using the existing handover log schema."""
+    """Append metadata; omit source_type from Extraction JSONL logs."""
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    log_entry = {key: value for key, value in metadata.items() if key != "source_type"}
     with LOG_FILE.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(metadata, ensure_ascii=False) + "\n")
+        handle.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
 
 
 def validate_records(collection_name, records):
@@ -102,10 +99,8 @@ def validate_records(collection_name, records):
     invalid_structure_count = 0
     invalid_record_count = 0
     missing_required_records = 0
-    missing_optional_records = 0
     missing_fields_by_name = Counter()
     missing_identifiers_by_name = Counter()
-    missing_optional_by_name = Counter()
     seen_ids = set()
 
     for record in records:
@@ -116,7 +111,6 @@ def validate_records(collection_name, records):
 
         invalid = False
         has_missing_required = False
-        has_missing_optional = False
         for field in REQUIRED_FIELDS[collection_name]:
             if field not in record or missing_value(record.get(field)):
                 missing_field_count += 1
@@ -130,15 +124,8 @@ def validate_records(collection_name, records):
                 missing_identifiers_by_name[field] += 1
                 invalid = True
 
-        for field in OPTIONAL_FIELDS_TO_REPORT.get(collection_name, ()):
-            if field not in record or missing_value(record.get(field)):
-                missing_optional_by_name[field] += 1
-                has_missing_optional = True
-
         if has_missing_required:
             missing_required_records += 1
-        if has_missing_optional:
-            missing_optional_records += 1
 
         record_id = record.get("_id")
         if record_id is not None:
@@ -165,8 +152,6 @@ def validate_records(collection_name, records):
         "missing_required_records_count": missing_required_records,
         "missing_required_fields_by_name": dict(sorted(missing_fields_by_name.items())),
         "missing_identifier_fields_by_name": dict(sorted(missing_identifiers_by_name.items())),
-        "missing_optional_records_count": missing_optional_records,
-        "missing_optional_fields_by_name": dict(sorted(missing_optional_by_name.items())),
     }
 
 
@@ -391,10 +376,6 @@ def validate_local_json():
                 f"{format_field_counts(quality.get('missing_required_fields_by_name', {}))}"
             )
             print(
-                "  Missing OPTIONAL fields (informational only): "
-                f"{format_field_counts(quality.get('missing_optional_fields_by_name', {}))}"
-            )
-            print(
                 "  Other validation issues: "
                 f"missing identifiers={quality.get('missing_identifier_count', 0)}, "
                 f"duplicate IDs={quality.get('duplicate_id_count', 0)}, "
@@ -480,10 +461,6 @@ def validate_local_json():
         print(
             "Total missing REQUIRED field values: "
             f"{sum(item['validation_results'].get('missing_field_count', 0) for item in collection_logs)}"
-        )
-        print(
-            "Total missing OPTIONAL fields tracked (informational): "
-            f"{sum(sum(item['validation_results'].get('missing_optional_fields_by_name', {}).values()) for item in collection_logs)}"
         )
         print(f"Overall invalid-record rate (informational): {batch_rate:.6f}%")
         print(f"Run ID: {run_id}")

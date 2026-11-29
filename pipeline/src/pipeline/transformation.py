@@ -10,6 +10,11 @@ from pathlib import Path
 from bson import json_util
 from prefect import flow, task
 
+if __package__:
+    from .validation_counter_report import count_batch, print_counter_report
+else:
+    from validation_counter_report import count_batch, print_counter_report
+
 
 # ============================================================
 # EduLITE Assessment Analytics - Transformation
@@ -52,6 +57,47 @@ OUTPUT_FILES = [
 ]
 
 TERM_NUMBERS = [1, 2, 3]
+
+# Reporting only. Validation of missing required fields happens before this
+# stage, in Extraction / Data Profiling / Data Cleaning.
+REQUIRED_CLEAN_FIELDS = {
+    "students": ("_id", "name", "grade", "sectionId"),
+    "sections": ("_id", "name"),
+    "subjects": ("_id", "name"),
+    "assessments": ("_id", "name", "subjectId", "totalItems"),
+    "assessmentScores": ("_id", "studentId", "assessmentId", "score"),
+}
+
+
+def reporting_missing(value):
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def cleaned_input_quality(data):
+    """Informational quality metrics for cleaned files, not raw rejections."""
+    missing_by_collection = {}
+    for collection, records in data.items():
+        fields = REQUIRED_CLEAN_FIELDS[collection]
+        by_field = {}
+        for record in records:
+            for field in fields:
+                if field not in record or reporting_missing(record.get(field)):
+                    by_field[field] = by_field.get(field, 0) + 1
+        missing_by_collection[collection] = by_field
+
+    return {
+        "cleaned_input_records_by_collection": {
+            key: len(rows) for key, rows in data.items()
+        },
+        "cleaned_input_missing_required_by_collection": missing_by_collection,
+        "cleaned_input_missing_required_values": sum(
+            sum(by_field.values()) for by_field in missing_by_collection.values()
+        ),
+        "cleaned_assessments_missing_optional_date": sum(
+            "date" not in item or reporting_missing(item.get("date"))
+            for item in data["assessments"]
+        ),
+    }
 
 VALID_CATEGORIES = {
     "written_work",
@@ -1469,7 +1515,27 @@ def transform_data():
         # ----------------------------------------------------
 
         data = load_cleaned_data()
+        input_quality = cleaned_input_quality(data)
+        cleaned_validation_counters = count_batch(data, REQUIRED_CLEAN_FIELDS)
+        print_counter_report(
+            "TRANSFORMATION - CLEANED INPUT VALIDATION COUNTERS",
+            cleaned_validation_counters,
+        )
         transmutation_table = load_transmutation_table()
+
+        print("\nTRANSFORMATION - CLEANED INPUT QUALITY", flush=True)
+        for table, count in input_quality["cleaned_input_records_by_collection"].items():
+            print(f"  {table}: {count} cleaned record(s)", flush=True)
+        print(
+            "  Missing REQUIRED field values in cleaned input: "
+            f"{input_quality['cleaned_input_missing_required_values']}",
+            flush=True,
+        )
+        print(
+            "  Missing optional assessment date (informational): "
+            f"{input_quality['cleaned_assessments_missing_optional_date']}",
+            flush=True,
+        )
 
         sections = data["sections"]
         subjects = data["subjects"]
@@ -1819,6 +1885,28 @@ def transform_data():
             "incomplete_term_results"
         ] = incomplete_terms
 
+        quality_summary = {
+            **input_quality,
+            "student_subject_results": len(student_results),
+            "term_results": len(term_results),
+            "excluded_records": len(excluded_records),
+            "incomplete_term_results": incomplete_terms,
+            "awaiting_transmutation_term_results": sum(
+                row.get("term_grade_status") == "AWAITING_TRANSMUTATION"
+                for row in term_results
+            ),
+            "missing_final_grades": sum(
+                row.get("final_grade") is None for row in student_results
+            ),
+            "missing_score_defaulted_to_zero": rules_applied.get(
+                "missing_score_defaulted_to_zero", 0
+            ),
+            "blank_score_defaulted_to_zero": rules_applied.get(
+                "blank_score_defaulted_to_zero", 0
+            ),
+        }
+        metadata["quality_summary"] = quality_summary
+
         # ----------------------------------------------------
         # Final Transformation Status
         # ----------------------------------------------------
@@ -1831,6 +1919,34 @@ def transform_data():
             else "SUCCESS"
         )
 
+        print("\nTRANSFORMATION - OUTPUT QUALITY SUMMARY", flush=True)
+        print(f"  Student-subject results: {len(student_results)}", flush=True)
+        print(f"  Term grade results: {len(term_results)}", flush=True)
+        print(f"  Excluded records: {len(excluded_records)}", flush=True)
+        print(f"  Incomplete term results: {incomplete_terms}", flush=True)
+        print(
+            "  Term results awaiting transmutation: "
+            f"{quality_summary['awaiting_transmutation_term_results']}", flush=True
+        )
+        print(
+            f"  Student-subject results missing final grades: "
+            f"{quality_summary['missing_final_grades']}", flush=True
+        )
+        print(
+            "  Missing score lookups defaulted to zero (grading events): "
+            f"{quality_summary['missing_score_defaulted_to_zero']}", flush=True
+        )
+        print(
+            "  Blank scores defaulted to zero (grading events): "
+            f"{quality_summary['blank_score_defaulted_to_zero']}", flush=True
+        )
+        print(
+            f"  Student-term combinations: read={metadata['records_read']}, "
+            f"output={metadata['records_output']}, "
+            f"rejected={metadata['records_rejected']}", flush=True
+        )
+        print("  Note: grading events are not the number of rejected raw JSON records.", flush=True)
+        print(f"  Transformation status: {metadata['status']}", flush=True)
         logger.info(
             "Transformation completed with status: %s",
             metadata["status"],

@@ -1,20 +1,26 @@
+import argparse
+import hashlib
 import json
 import os
+import shutil
+import sys
+import tempfile
 import time
+import uuid
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
 from bson import json_util
-from dotenv import load_dotenv
 from prefect import flow
-from pymongo import MongoClient
+from prefect.states import Failed
 
 PIPELINE_DIR = Path(__file__).resolve().parents[2]
-load_dotenv(PIPELINE_DIR / ".env")
-
 OUTPUT_DIR = PIPELINE_DIR / "data" / "raw"
 LOG_FILE = PIPELINE_DIR / "data" / "logs" / "extraction_logs.jsonl"
+HANDOVER_DIR = PIPELINE_DIR / "data" / "handover" / "extraction"
 
+# Preserve the field rules from your original extraction.py.
 REQUIRED_FIELDS = {
     "students": ["_id", "name", "grade", "sectionId"],
     "sections": ["_id", "name"],
@@ -31,75 +37,153 @@ REQUIRED_IDENTIFIERS = {
     "assessmentScores": ["_id", "studentId", "assessmentId"],
 }
 
-COLLECTIONS = list(REQUIRED_FIELDS.keys())
+COLLECTIONS = list(REQUIRED_FIELDS)
+
+# Informational only: the date of an assessment is not a required field.
+# A missing date is displayed and logged, but never adds to records_rejected.
+OPTIONAL_FIELDS_TO_REPORT = {"assessments": ("date",)}
+
+
+def missing_value(value):
+    """Treat missing, null, and blank strings as missing required values."""
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def format_field_counts(field_counts):
+    """Human-readable counts without showing sensitive record contents."""
+    return ", ".join(f"{field}={count}" for field, count in sorted(field_counts.items())) or "none"
+
+# Zero invalid records are allowed in these four collections.
+STRICT_COLLECTIONS = ("students", "sections", "subjects", "assessments")
+
+# Only assessmentScores is allowed up to 3 invalid records per 1,000 (0.3%).
+# Integer comparison avoids floating-point rounding at the boundary.
+TOLERANT_COLLECTION = "assessmentScores"
+MAX_SCORE_REJECTION_PER_1000 = 3
+MAX_SCORE_REJECTION_RATE_PERCENT = 0.3
+COLLECTION_THRESHOLDS_PERCENT = {
+    **{name: 0.0 for name in STRICT_COLLECTIONS},
+    TOLERANT_COLLECTION: MAX_SCORE_REJECTION_RATE_PERCENT,
+}
+
+
+def rejection_rate_percent(rejected, total):
+    """Displayed percentage only. Threshold decisions use exact integers."""
+    return round(rejected / total * 100, 6) if total else 0.0
+
+
+def collection_passes_threshold(name, rejected, total):
+    """True iff this file meets its own allowed invalid-record rate."""
+    if name == TOLERANT_COLLECTION:
+        return (
+            rejected * 1000 <= total * MAX_SCORE_REJECTION_PER_1000
+            if total else rejected == 0
+        )
+    return rejected == 0
 
 
 def timestamp():
-    """Return the current UTC timestamp."""
+    """Current UTC time in ISO 8601 format."""
     return datetime.now(timezone.utc).isoformat()
 
 
 def write_log(metadata):
-    """Append one JSON log entry."""
+    """Append a JSONL entry using the existing handover log schema."""
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with LOG_FILE.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(metadata) + "\n")
+    with LOG_FILE.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(metadata, ensure_ascii=False) + "\n")
 
 
 def validate_records(collection_name, records):
-    """Check required fields, identifiers, and duplicate IDs."""
+    """Check required fields, identifiers, duplicate IDs, and record structure."""
     missing_field_count = 0
     missing_identifier_count = 0
     duplicate_id_count = 0
+    invalid_structure_count = 0
     invalid_record_count = 0
+    missing_required_records = 0
+    missing_optional_records = 0
+    missing_fields_by_name = Counter()
+    missing_identifiers_by_name = Counter()
+    missing_optional_by_name = Counter()
     seen_ids = set()
 
     for record in records:
-        record_invalid = False
+        if not isinstance(record, dict):
+            invalid_record_count += 1
+            invalid_structure_count += 1
+            continue
 
+        invalid = False
+        has_missing_required = False
+        has_missing_optional = False
         for field in REQUIRED_FIELDS[collection_name]:
-            if field not in record or record[field] is None:
+            if field not in record or missing_value(record.get(field)):
                 missing_field_count += 1
-                record_invalid = True
+                missing_fields_by_name[field] += 1
+                has_missing_required = True
+                invalid = True
 
         for field in REQUIRED_IDENTIFIERS[collection_name]:
-            if field not in record or record[field] is None:
+            if field not in record or missing_value(record.get(field)):
                 missing_identifier_count += 1
-                record_invalid = True
+                missing_identifiers_by_name[field] += 1
+                invalid = True
+
+        for field in OPTIONAL_FIELDS_TO_REPORT.get(collection_name, ()):
+            if field not in record or missing_value(record.get(field)):
+                missing_optional_by_name[field] += 1
+                has_missing_optional = True
+
+        if has_missing_required:
+            missing_required_records += 1
+        if has_missing_optional:
+            missing_optional_records += 1
 
         record_id = record.get("_id")
         if record_id is not None:
             normalized_id = json_util.dumps(record_id)
             if normalized_id in seen_ids:
                 duplicate_id_count += 1
-                record_invalid = True
+                invalid = True
             else:
                 seen_ids.add(normalized_id)
 
-        if record_invalid:
+        if invalid:
             invalid_record_count += 1
 
     return {
         "required_fields_present": missing_field_count == 0,
         "required_identifiers_present": missing_identifier_count == 0,
         "primary_key_unique": duplicate_id_count == 0,
+        "record_structure_valid": invalid_structure_count == 0,
         "missing_field_count": missing_field_count,
         "missing_identifier_count": missing_identifier_count,
         "duplicate_id_count": duplicate_id_count,
+        "invalid_structure_count": invalid_structure_count,
         "invalid_record_count": invalid_record_count,
+        "missing_required_records_count": missing_required_records,
+        "missing_required_fields_by_name": dict(sorted(missing_fields_by_name.items())),
+        "missing_identifier_fields_by_name": dict(sorted(missing_identifiers_by_name.items())),
+        "missing_optional_records_count": missing_optional_records,
+        "missing_optional_fields_by_name": dict(sorted(missing_optional_by_name.items())),
     }
 
 
-def extract_collection(database, collection_name, run_id):
-    start_time = time.monotonic()
-    start_timestamp = timestamp()
-    output_file = OUTPUT_DIR / f"{collection_name}.json"
+def extract_collection(collection_name, run_id):
+    """Read and validate a raw JSON file, returning metadata without logging yet.
 
+    Each file gets its own rejection rule; statuses are finalized after all
+    five files have been read. The raw files are never modified.
+    """
+    started = time.monotonic()
+    input_file = OUTPUT_DIR / f"{collection_name}.json"
     metadata = {
         "pipeline_run_id": run_id,
         "table_or_file_name": collection_name,
-        "output_file": str(output_file),
-        "extraction_start_timestamp": start_timestamp,
+        "output_file": str(input_file),
+        "source_type": "LOCAL_JSON",
+        "extraction_start_timestamp": timestamp(),
         "extraction_end_timestamp": None,
         "extraction_status": "FAILED",
         "records_read": 0,
@@ -112,187 +196,367 @@ def extract_collection(database, collection_name, run_id):
     }
 
     try:
-        records = list(database[collection_name].find({}))
+        if not input_file.is_file():
+            raise FileNotFoundError(f"Required raw JSON file is missing: {input_file}")
+
+        raw_bytes = input_file.read_bytes()
+        records = json_util.loads(raw_bytes.decode("utf-8"))
+        if not isinstance(records, list):
+            raise ValueError(f"{collection_name}.json must contain a JSON array.")
+
         metadata["records_read"] = len(records)
-
+        # Raw JSON files remain untouched. This reflects their source count.
+        metadata["records_extracted"] = len(records)
         validation = validate_records(collection_name, records)
-        metadata["validation_results"].update(validation)
-
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-        output_file.write_text(
-            json_util.dumps(records, indent=2),
-            encoding="utf-8",
-        )
-
-        saved_records = json_util.loads(
-            output_file.read_text(encoding="utf-8")
-        )
-        metadata["records_extracted"] = len(saved_records)
-
-        counts_match = len(saved_records) == len(records)
-        file_exists = output_file.is_file()
-        metadata["validation_results"]["record_counts_match"] = counts_match
-        metadata["validation_results"]["output_file_exists"] = file_exists
-
-        validation_passed = (
-            validation["required_fields_present"]
-            and validation["required_identifiers_present"]
-            and validation["primary_key_unique"]
-            and counts_match
-            and file_exists
-        )
-
-        # "Rejected" means flagged for review/handover, not removed from raw JSON.
+        metadata["validation_results"] = {
+            **validation,
+            "record_counts_match": True,
+            "output_file_exists": True,
+            "extraction_completed": True,
+            "source_sha256": hashlib.sha256(raw_bytes).hexdigest(),
+        }
         metadata["records_rejected"] = validation["invalid_record_count"]
-        metadata["extraction_status"] = (
-            "SUCCESS" if validation_passed else "FAILED"
-        )
 
-        if not validation_passed:
-            metadata["error_message"] = (
-                "One or more validation checks failed. "
-                "Review validation_results before handover."
-            )
-
-        print(
-            f"{collection_name}: read={metadata['records_read']}, "
-            f"saved={metadata['records_extracted']}, "
-            f"flagged={metadata['records_rejected']}, "
-            f"status={metadata['extraction_status']}"
-        )
-
-    except Exception as error:
+    except (OSError, ValueError, UnicodeError) as error:
+        # A missing/unreadable file, malformed JSON, or non-array top-level
+        # structure is a hard failure regardless of the rejection percentage.
         metadata["error_message"] = str(error)
-        metadata["extraction_status"] = "FAILED"
         metadata["validation_results"]["extraction_completed"] = False
 
     finally:
         metadata["extraction_end_timestamp"] = timestamp()
         metadata["extraction_duration_seconds"] = round(
-            time.monotonic() - start_time, 3
+            time.monotonic() - started, 3
         )
-        write_log(metadata)
 
     return metadata
 
 
-@flow(name="EduLite Assessment Analytics ETL - Extraction")
-def extraction_flow():
-    run_id = datetime.now().strftime("EXT_%Y%m%d_%H%M")
-    pipeline_start = time.monotonic()
-    pipeline_start_timestamp = timestamp()
 
-    print(f"Starting extraction run: {run_id}")
+def create_validated_handover(run_id, collection_logs, total_flagged, rejection_rate_percent):
+    """Snapshot all five validated raw files into an isolated handover batch.
 
-    mongo_uri = os.getenv("MONGO_URI")
-    database_name = os.getenv("MONGO_DATABASE")
-    if not mongo_uri or not database_name:
-        raise ValueError("MONGO_URI and MONGO_DATABASE must be set in .env.")
+    The directory is published only after every copy has passed its checksum
+    and record-count verification. Failed/incomplete copies are deleted.
+    """
+    HANDOVER_DIR.mkdir(parents=True, exist_ok=True)
+    final_dir = HANDOVER_DIR / run_id
+    if final_dir.exists():
+        raise FileExistsError(f"Handover folder already exists: {final_dir}")
 
-    collection_logs = []
+    staging_dir = Path(tempfile.mkdtemp(prefix=f".{run_id}_", dir=HANDOVER_DIR))
+    try:
+        files = {}
+        for entry in collection_logs:
+            name = entry["table_or_file_name"]
+            source = OUTPUT_DIR / f"{name}.json"
+            target = staging_dir / f"{name}.json"
+            expected_hash = entry["validation_results"]["source_sha256"]
+            expected_count = entry["records_extracted"]
+
+            # Confirm the source has not changed since validation.
+            source_bytes = source.read_bytes()
+            if hashlib.sha256(source_bytes).hexdigest() != expected_hash:
+                raise ValueError(f"{name}.json changed after validation; handover blocked.")
+
+            target.write_bytes(source_bytes)
+            actual_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+            if actual_hash != expected_hash:
+                raise IOError(f"Checksum verification failed for {name}.json")
+
+            copied_records = json_util.loads(target.read_text(encoding="utf-8"))
+            if not isinstance(copied_records, list) or len(copied_records) != expected_count:
+                raise ValueError(f"Record count changed while copying {name}.json")
+
+            files[name] = {
+                "filename": f"{name}.json",
+                "records": expected_count,
+                "sha256": actual_hash,
+            }
+
+        manifest = {
+            "pipeline_run_id": run_id,
+            "handover_status": (
+                "VALIDATED" if total_flagged == 0 else "ACCEPTED_WITH_WARNINGS"
+            ),
+            "rejection_rate_percent": rejection_rate_percent,
+            "collection_rejection_thresholds_percent": COLLECTION_THRESHOLDS_PERCENT,
+            "invalid_raw_records": total_flagged,
+            "source_type": "LOCAL_JSON",
+            "created_at": timestamp(),
+            "total_records": sum(f["records"] for f in files.values()),
+            "files": files,
+            "note": (
+                "This is an uncleaned raw-data snapshot. Any flagged records "
+                "must be rejected by data_cleaning.py; this is NOT approval "
+                "for direct database loading or Transformation Acceptance."
+            ),
+        }
+        (staging_dir / "handover_manifest.json").write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+        # Publish the complete batch in a single rename (same filesystem).
+        os.replace(staging_dir, final_dir)
+        return final_dir
+    finally:
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir)
+
+
+def validate_local_json():
+    """Validate each raw JSON file using its collection-specific threshold.
+
+    - students, sections, subjects, assessments: 0 invalid records permitted.
+    - assessmentScores: up to and including 0.3% invalid permitted.
+    Missing files, unparseable JSON, and non-array JSON always fail.
+    If any file fails, the entire batch fails and no handover is created.
+    """
+    run_id = (
+        f"EXT_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}_"
+        f"{uuid.uuid4().hex[:6]}"
+    )
+    started = time.monotonic()
+    started_at = timestamp()
+
+    print(f"Starting raw JSON validation run: {run_id}")
+    print(f"Source: {OUTPUT_DIR} (MongoDB is NOT accessed)")
+    print("Required-field rejection limits: 0% for students, sections, subjects, assessments")
+    print(f"assessmentScores invalid-record limit: {MAX_SCORE_REJECTION_RATE_PERCENT}%")
 
     try:
-        with MongoClient(mongo_uri, serverSelectionTimeoutMS=10000) as client:
-            client.admin.command("ping")
-            database = client[database_name]
-            print("MongoDB connection successful.")
-
-            available = set(database.list_collection_names())
-            missing = set(COLLECTIONS) - available
-            if missing:
-                raise ValueError(
-                    f"Required collections are missing: {sorted(missing)}"
-                )
-            print("All required collections are available.")
-
-            for collection_name in COLLECTIONS:
-                collection_logs.append(
-                    extract_collection(database, collection_name, run_id)
-                )
-
-        all_successful = (
-            len(collection_logs) == len(COLLECTIONS)
-            and all(
-                item["extraction_status"] == "SUCCESS"
-                for item in collection_logs
-            )
-        )
+        collection_logs = [extract_collection(name, run_id) for name in COLLECTIONS]
         total_read = sum(item["records_read"] for item in collection_logs)
-        total_extracted = sum(
-            item["records_extracted"] for item in collection_logs
+        total_saved = sum(item["records_extracted"] for item in collection_logs)
+        total_flagged = sum(item["records_rejected"] for item in collection_logs)
+        batch_rate = rejection_rate_percent(total_flagged, total_read)
+
+        for item in collection_logs:
+            name = item["table_or_file_name"]
+            read = item["records_read"]
+            bad = item["records_rejected"]
+            file_loaded = item["validation_results"].get("extraction_completed") is True
+            rate = rejection_rate_percent(bad, read)
+            threshold_passed = collection_passes_threshold(name, bad, read)
+            is_accepted = file_loaded and threshold_passed
+            threshold = COLLECTION_THRESHOLDS_PERCENT[name]
+
+            item["extraction_status"] = "SUCCESS" if is_accepted else "FAILED"
+            item["validation_results"].update({
+                "rejection_rate_percent": rate,
+                "rejection_threshold_percent": threshold,
+                "rejection_rate_within_threshold": threshold_passed,
+                "rejection_policy": (
+                    "ALLOW_UP_TO_0_3_PERCENT" if name == TOLERANT_COLLECTION
+                    else "ZERO_INVALID_RECORDS"
+                ),
+            })
+
+            if file_loaded and bad:
+                if is_accepted:
+                    item["warning_message"] = (
+                        f"{bad} invalid assessment score record(s) ({rate}%) are "
+                        f"within the {threshold}% limit. Data Cleaning must reject them."
+                    )
+                else:
+                    item["error_message"] = (
+                        f"{name} has {bad} invalid record(s) ({rate}%), "
+                        f"exceeding its {threshold}% rejection limit."
+                    )
+
+            write_log(item)
+            print(
+                f"{name}: read={read}, saved={item['records_extracted']}, "
+                f"flagged={bad}, rejection_rate={rate:.6f}%, "
+                f"limit={threshold}%, status={item['extraction_status']}"
+            )
+            quality = item["validation_results"]
+            print("  VALIDATION COUNTERS (exact names):")
+            if quality.get("extraction_completed"):
+                for key in (
+                    "missing_field_count", "missing_identifier_count",
+                    "duplicate_id_count", "invalid_structure_count", "invalid_record_count",
+                ):
+                    print(f"    {key} = {quality.get(key, 0)}")
+            else:
+                print("    unavailable: source file could not be validated")
+            print(
+                "  Missing REQUIRED field values: "
+                f"{quality.get('missing_field_count', 0)} "
+                f"in {quality.get('missing_required_records_count', 0)} record(s)"
+            )
+            print(
+                "  Required fields missing by name: "
+                f"{format_field_counts(quality.get('missing_required_fields_by_name', {}))}"
+            )
+            print(
+                "  Missing OPTIONAL fields (informational only): "
+                f"{format_field_counts(quality.get('missing_optional_fields_by_name', {}))}"
+            )
+            print(
+                "  Other validation issues: "
+                f"missing identifiers={quality.get('missing_identifier_count', 0)}, "
+                f"duplicate IDs={quality.get('duplicate_id_count', 0)}, "
+                f"invalid structures={quality.get('invalid_structure_count', 0)}"
+            )
+            if item["error_message"]:
+                print(f"  Reason: {item['error_message']}")
+            if item.get("warning_message"):
+                print(f"  Warning: {item['warning_message']}")
+
+        all_collections_passed = all(
+            item["extraction_status"] == "SUCCESS" for item in collection_logs
         )
-        total_rejected = sum(
-            item["records_rejected"] for item in collection_logs
-        )
+
+        handover_path = None
+        handover_error = None
+        if all_collections_passed:
+            try:
+                handover_path = create_validated_handover(
+                    run_id, collection_logs, total_flagged, batch_rate
+                )
+                print(f"Validated raw-data handover saved: {handover_path}")
+            except (OSError, ValueError) as error:
+                handover_error = str(error)
+                print(f"Handover failed: {handover_error}")
+        else:
+            print("One or more collections failed their individual rejection rule.")
+            print("No handover folder was created.")
+
+        successful = all_collections_passed and handover_path is not None
+        if successful:
+            error_message = None
+        elif handover_error:
+            error_message = f"Validated handover could not be created: {handover_error}"
+        else:
+            error_message = (
+                "One or more raw JSON files failed validation; "
+                "strict collections require 0 invalid records, and "
+                "assessmentScores allows at most 0.3%. Handover is blocked."
+            )
 
         summary = {
             "pipeline_run_id": run_id,
             "table_or_file_name": "PIPELINE_SUMMARY",
-            "extraction_start_timestamp": pipeline_start_timestamp,
+            "source_type": "LOCAL_JSON",
+            "extraction_start_timestamp": started_at,
             "extraction_end_timestamp": timestamp(),
-            "extraction_status": "SUCCESS" if all_successful else "FAILED",
+            "extraction_status": "SUCCESS" if successful else "FAILED",
             "records_read": total_read,
-            "records_extracted": total_extracted,
-            "records_rejected": total_rejected,
+            "records_extracted": total_saved,
+            "records_rejected": total_flagged,
             "extraction_window": "FULL",
             "validation_results": {
-                "source_connection": True,
-                "required_collections": True,
+                "source_connection": OUTPUT_DIR.is_dir(),
+                "required_collections": all(
+                    (OUTPUT_DIR / f"{name}.json").is_file() for name in COLLECTIONS
+                ),
                 "all_collections_completed": len(collection_logs) == len(COLLECTIONS),
-                "all_collection_checks_passed": all_successful,
+                "all_collection_checks_passed": all_collections_passed,
+                "handover_created": handover_path is not None,
+                "rejection_rate_percent": batch_rate,
+                "collection_rejection_thresholds_percent": COLLECTION_THRESHOLDS_PERCENT,
+                "invalid_raw_records": total_flagged,
             },
-            "error_message": None if all_successful else (
-                "One or more collection extraction or validation checks failed. "
-                "Handover is blocked."
+            "handover_directory": str(handover_path) if handover_path else None,
+            "handover_manifest": (
+                str(handover_path / "handover_manifest.json") if handover_path else None
             ),
-            "extraction_duration_seconds": round(
-                time.monotonic() - pipeline_start, 3
+            "warning_message": (
+                f"{total_flagged} invalid assessment score record(s) are "
+                f"within the {MAX_SCORE_REJECTION_RATE_PERCENT}% score-file threshold; "
+                "Data Cleaning must reject them."
+                if successful and total_flagged else None
             ),
+            "error_message": error_message,
+            "extraction_duration_seconds": round(time.monotonic() - started, 3),
         }
         write_log(summary)
 
         print(f"Total records read: {total_read}")
-        print(f"Total records saved: {total_extracted}")
-        print(f"Total records flagged: {total_rejected}")
+        print(f"Total records saved: {total_saved}")
+        print(f"Total records flagged: {total_flagged}")
+        print(
+            "Total missing REQUIRED field values: "
+            f"{sum(item['validation_results'].get('missing_field_count', 0) for item in collection_logs)}"
+        )
+        print(
+            "Total missing OPTIONAL fields tracked (informational): "
+            f"{sum(sum(item['validation_results'].get('missing_optional_fields_by_name', {}).values()) for item in collection_logs)}"
+        )
+        print(f"Overall invalid-record rate (informational): {batch_rate:.6f}%")
         print(f"Run ID: {run_id}")
-
-        if not all_successful:
-            raise RuntimeError(
-                "Extraction validation failed. "
-                "Review data/logs/extraction_logs.jsonl."
-            )
-
-        print("All extraction and logging checks passed.")
+        print(f"Extraction status: {summary['extraction_status']}")
+        if successful and total_flagged:
+            print("Accepted WITH WARNINGS: Data Cleaning must remove invalid score records.")
+        elif successful:
+            print("All local JSON extraction and logging checks passed.")
+        else:
+            print(f"Reason: {error_message}")
+        return successful
 
     except Exception as error:
-        # Avoid writing a second pipeline error when the collection summary
-        # already recorded a validation failure.
-        if not (
-            isinstance(error, RuntimeError)
-            and str(error).startswith("Extraction validation failed.")
-        ):
-            write_log({
-                "pipeline_run_id": run_id,
-                "table_or_file_name": "PIPELINE_ERROR",
-                "extraction_start_timestamp": pipeline_start_timestamp,
-                "extraction_end_timestamp": timestamp(),
-                "extraction_status": "FAILED",
-                "records_read": 0,
-                "records_extracted": 0,
-                "records_rejected": 0,
-                "extraction_window": "FULL",
-                "validation_results": {"pipeline_completed": False},
-                "error_message": str(error),
-                "extraction_duration_seconds": round(
-                    time.monotonic() - pipeline_start, 3
-                ),
-            })
+        write_log({
+            "pipeline_run_id": run_id,
+            "table_or_file_name": "PIPELINE_ERROR",
+            "source_type": "LOCAL_JSON",
+            "extraction_start_timestamp": started_at,
+            "extraction_end_timestamp": timestamp(),
+            "extraction_status": "FAILED",
+            "records_read": 0,
+            "records_extracted": 0,
+            "records_rejected": 0,
+            "extraction_window": "FULL",
+            "validation_results": {"pipeline_completed": False},
+            "error_message": str(error),
+            "extraction_duration_seconds": round(time.monotonic() - started, 3),
+        })
         raise
 
 
-if __name__ == "__main__":
-    extraction_flow.serve(
-        name="edulite-daily-extraction",
-        cron="0 16 * * *",
-        tags=["edulite", "extraction", "daily"],
+
+@flow(name="EduLite Assessment Analytics ETL - Extraction")
+def extraction_flow():
+    """Keep Prefect's Failed state without throwing on expected invalid data."""
+    passed = validate_local_json()
+    if not passed:
+        return Failed(message="Raw JSON validation failed; handover blocked.")
+    return "SUCCESS"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--local", action="store_true",
+        help="Validate the files without connecting to the Prefect server.",
     )
+    group.add_argument(
+        "--serve", action="store_true",
+        help="Serve the daily Prefect deployment instead of running once.",
+    )
+    args = parser.parse_args()
+
+    if args.serve:
+        extraction_flow.serve(
+            name="edulite-daily-extraction",
+            cron="0 16 * * *",
+            tags=["edulite", "extraction", "daily"],
+        )
+        return 0
+
+    if args.local:
+        passed = validate_local_json()
+    else:
+        # Prefect reports FAILED on invalid input. return_state=True prevents
+        # the exception from being raised again in the command-line caller.
+        state = extraction_flow(return_state=True)
+        passed = state.is_completed()
+
+    print(f"\nFINAL EXTRACTION STATUS: {'SUCCESS' if passed else 'FAILED'}")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

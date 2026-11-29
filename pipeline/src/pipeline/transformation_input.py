@@ -3,7 +3,10 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from bson import json_util
+if __package__:
+    from .extraction_handover import load_verified_handover
+else:
+    from extraction_handover import load_verified_handover
 
 # --------------------------------------------------
 # CONFIGURATION
@@ -11,7 +14,6 @@ from bson import json_util
 
 PIPELINE_DIR = Path(__file__).resolve().parents[2]
 
-RAW_DIR = PIPELINE_DIR / "data" / "raw"
 LOG_DIR = PIPELINE_DIR / "data" / "logs"
 
 EXTRACTION_LOG = LOG_DIR / "extraction_logs.jsonl"
@@ -39,115 +41,13 @@ def write_log(metadata):
         file.write(json.dumps(metadata, ensure_ascii=False) + "\n")
 
 
-def read_jsonl(path):
-    """Read a JSONL file and return its entries."""
-    if not path.is_file():
-        raise FileNotFoundError(f"Log file not found: {path}")
-
-    entries = []
-
-    with path.open("r", encoding="utf-8") as file:
-        for line in file:
-            if line.strip():
-                entries.append(json.loads(line))
-
-    return entries
-
-
-def find_latest_successful_batch():
-    """Find the latest successful extraction summary."""
-    logs = read_jsonl(EXTRACTION_LOG)
-
-    summaries = [
-        entry
-        for entry in logs
-        if entry.get("table_or_file_name") == "PIPELINE_SUMMARY"
-        and entry.get("extraction_status") == "SUCCESS"
-    ]
-
-    if not summaries:
-        raise RuntimeError(
-            "No successful extraction batch was found. "
-            "Run and verify Stage 1 before starting Stage 2."
-        )
-
-    # The extraction log is append-only, so use its latest
-    # successful summary.
-    summary = summaries[-1]
-    run_id = summary.get("pipeline_run_id")
-
-    if not run_id:
-        raise RuntimeError(
-            "The extraction summary does not contain a run ID."
-        )
-
-    collection_logs = {
-        entry.get("table_or_file_name"): entry
-        for entry in logs
-        if entry.get("pipeline_run_id") == run_id
-        and entry.get("table_or_file_name") in COLLECTIONS
-    }
-
-    missing = set(COLLECTIONS) - set(collection_logs)
-    if missing:
-        raise RuntimeError(
-            f"Missing extraction logs for: {sorted(missing)}"
-        )
-
-    failed = [
-        name
-        for name in COLLECTIONS
-        if collection_logs[name].get("extraction_status") != "SUCCESS"
-    ]
-
-    if failed:
-        raise RuntimeError(
-            f"Extraction validation failed for: {failed}"
-        )
-
-    return run_id, collection_logs
-
-
 def load_batch():
-    """Read and verify files handed over by Stage 1."""
-    run_id, collection_logs = find_latest_successful_batch()
+    """Load and verify the latest SUCCESSFUL extraction handover snapshot.
 
-    batch = {}
-    record_counts = {}
-
-    for collection_name in COLLECTIONS:
-        input_file = RAW_DIR / f"{collection_name}.json"
-
-        if not input_file.is_file():
-            raise FileNotFoundError(
-                f"Required input file not found: {input_file}"
-            )
-
-        # Use bson.json_util to support MongoDB Extended JSON,
-        # including ObjectId values.
-        records = json_util.loads(
-            input_file.read_text(encoding="utf-8")
-        )
-
-        if not isinstance(records, list):
-            raise ValueError(
-                f"{collection_name}.json must contain a JSON array."
-            )
-
-        expected_count = collection_logs[collection_name].get(
-            "records_extracted"
-        )
-
-        if expected_count != len(records):
-            raise ValueError(
-                f"Record count mismatch for {collection_name}: "
-                f"expected {expected_count}, found {len(records)}."
-            )
-
-        batch[collection_name] = records
-        record_counts[collection_name] = len(records)
-
-    return run_id, batch, record_counts
+    The latest Extraction attempt must have succeeded. Files are read from
+    data/handover/extraction/<run_id>/, never mutable data/raw/.
+    """
+    return load_verified_handover()
 
 
 def transformation_input_flow():
@@ -172,22 +72,24 @@ def transformation_input_flow():
     }
 
     try:
-        run_id, batch, record_counts = load_batch()
+        run_id, batch, record_counts, handover_dir = load_batch()
 
         metadata["extraction_run_id"] = run_id
         metadata["transformation_run_id"] = (
             f"TRF_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         )
         metadata["input_files"] = [
-            f"data/raw/{name}.json" for name in COLLECTIONS
+            str(handover_dir / f"{name}.json") for name in COLLECTIONS
         ]
+        metadata["source_handover_directory"] = str(handover_dir)
         metadata["record_counts"] = record_counts
         metadata["total_records_received"] = sum(
             record_counts.values()
         )
         metadata["status"] = "SUCCESS"
 
-        print("Extraction handover verified.")
+        print("Extraction handover verified (counts and SHA-256 checksums).")
+        print(f"Source: {handover_dir}")
         print(f"Extraction run ID: {run_id}")
 
         for collection_name, records in batch.items():

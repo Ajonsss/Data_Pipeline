@@ -4,14 +4,21 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from bson import json_util
+if __package__:
+    from .extraction_handover import load_verified_handover
+else:
+    from extraction_handover import load_verified_handover
+
+if __package__:
+    from .validation_counter_report import count_batch, print_counter_report
+else:
+    from validation_counter_report import count_batch, print_counter_report
 
 # --------------------------------------------------
 # PATHS AND SETTINGS
 # --------------------------------------------------
 
 PIPELINE_DIR = Path(__file__).resolve().parents[2]
-RAW_DIR = PIPELINE_DIR / "data" / "raw"
 LOG_DIR = PIPELINE_DIR / "data" / "logs"
 OUTPUT_DIR = PIPELINE_DIR / "data" / "profiling"
 
@@ -47,68 +54,8 @@ TREATMENTS = {
 }
 
 
-def read_jsonl(path):
-    if not path.is_file():
-        raise FileNotFoundError(f"Required log not found: {path}")
-
-    with path.open("r", encoding="utf-8") as file:
-        return [json.loads(line) for line in file if line.strip()]
-
-
-def get_latest_successful_extraction():
-    logs = read_jsonl(EXTRACTION_LOG)
-
-    summaries = [
-        row for row in logs
-        if row.get("table_or_file_name") == "PIPELINE_SUMMARY"
-        and row.get("extraction_status") == "SUCCESS"
-    ]
-
-    if not summaries:
-        raise RuntimeError("No successful extraction summary found.")
-
-    run_id = summaries[-1].get("pipeline_run_id")
-    if not run_id:
-        raise RuntimeError("Extraction summary has no pipeline run ID.")
-
-    collection_logs = {
-        row.get("table_or_file_name"): row
-        for row in logs
-        if row.get("pipeline_run_id") == run_id
-        and row.get("table_or_file_name") in COLLECTIONS
-    }
-
-    for name in COLLECTIONS:
-        row = collection_logs.get(name)
-        if not row or row.get("extraction_status") != "SUCCESS":
-            raise RuntimeError(f"Extraction was not successful for {name}.")
-
-    return run_id, collection_logs
-
-
-def load_raw_data(collection_logs):
-    data = {}
-
-    for name in COLLECTIONS:
-        path = RAW_DIR / f"{name}.json"
-        if not path.is_file():
-            raise FileNotFoundError(f"Missing input file: {path}")
-
-        records = json_util.loads(path.read_text(encoding="utf-8"))
-
-        if not isinstance(records, list):
-            raise ValueError(f"{name}.json must contain a JSON array.")
-
-        expected = collection_logs[name].get("records_extracted")
-        if expected != len(records):
-            raise ValueError(
-                f"{name}: log says {expected} records, "
-                f"but file contains {len(records)}."
-            )
-
-        data[name] = records
-
-    return data
+# Input is the immutable, checksum-verified Extraction handover.
+# The shared helper also blocks processing after a newer FAILED extraction.
 
 
 def sample_text(value):
@@ -330,14 +277,40 @@ def run_profiling(data):
     return output_rows
 
 
+def missing_field_summary(data):
+    """Count missing values, not just the number of CSV issue categories."""
+    result = {}
+    for table, records in data.items():
+        per_field = {}
+        affected = set()
+        for index, record in enumerate(records):
+            for field in REQUIRED_FIELDS[table]:
+                if field not in record or missing(record.get(field)):
+                    per_field[field] = per_field.get(field, 0) + 1
+                    affected.add(index)
+        optional_date_missing = (
+            sum("date" not in record or missing(record.get("date")) for record in records)
+            if table == "assessments" else 0
+        )
+        result[table] = {
+            "missing_required_field_values": sum(per_field.values()),
+            "records_with_missing_required": len(affected),
+            "missing_required_by_field": per_field,
+            "missing_optional_date": optional_date_missing,
+        }
+    return result
+
+
 def main():
+    print("STARTED: Data Profiling (verified Extraction handover)", flush=True)
     started = datetime.now(timezone.utc).isoformat()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-    run_id, collection_logs = get_latest_successful_extraction()
-    data = load_raw_data(collection_logs)
+    run_id, data, record_counts, handover_dir = load_verified_handover()
     rows = run_profiling(data)
+    missing_summary = missing_field_summary(data)
+    validation_counters = count_batch(data, REQUIRED_FIELDS)
 
     columns = [
         "Table", "Column", "Issue Type", "Example",
@@ -354,20 +327,46 @@ def main():
             f"PROF_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         ),
         "extraction_run_id": run_id,
+        "source_handover_directory": str(handover_dir),
         "start_timestamp": started,
         "end_timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "SUCCESS",
         "total_records_profiled": sum(len(rows) for rows in data.values()),
         "issues_found": len(rows),
+        "missing_field_summary": missing_summary,
+        "validation_counters": validation_counters,
         "report_file": str(REPORT_CSV.relative_to(PIPELINE_DIR)),
     }
 
     with REPORT_LOG.open("a", encoding="utf-8") as file:
         file.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
 
-    print("Profiling completed.")
+    print_counter_report("PROFILING - VERIFIED HANDOVER VALIDATION COUNTERS", validation_counters)
+    print("Profiling completed.", flush=True)
+    print(f"Profiling log appended: {REPORT_LOG}", flush=True)
     print(f"Extraction run: {run_id}")
+    print(f"Verified source: {handover_dir}")
     print(f"Issue categories found: {len(rows)}")
+    print("\nPROFILING - MISSING FIELD COUNTS (validated handover)")
+    for table in COLLECTIONS:
+        quality = missing_summary[table]
+        details = ", ".join(
+            f"{field}={count}"
+            for field, count in sorted(quality["missing_required_by_field"].items())
+        ) or "none"
+        print(
+            f"  {table}: missing_required_values={quality['missing_required_field_values']}, "
+            f"affected_records={quality['records_with_missing_required']} ({details})"
+        )
+        if table == "assessments":
+            print(
+                f"    Missing optional date: {quality['missing_optional_date']} "
+                "(informational; not a rejection)"
+            )
+    print(
+        f"  TOTAL missing required field values: "
+        f"{sum(row['missing_required_field_values'] for row in missing_summary.values())}"
+    )
     print(f"Report saved to: {REPORT_CSV}")
 
     if not rows:

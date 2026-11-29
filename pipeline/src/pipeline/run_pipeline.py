@@ -1,0 +1,273 @@
+"""EduLITE: run Extraction -> verified handover -> all Transformation stages.
+
+Run from your pipeline project root:
+    uv run python src/pipeline/run_full_etl_pipeline.py
+
+Optional MongoDB fetch before Extraction (OVERWRITES data/raw/*.json):
+    uv run python src/pipeline/run_full_etl_pipeline.py --fetch
+
+Optional Prefect-tracked Extraction (requires configured Prefect API):
+    uv run python src/pipeline/run_full_etl_pipeline.py --prefect-extraction
+
+Default Extraction uses --local. Transformation and Transformation Validation
+may still require your Prefect server if PREFECT_API_URL is configured.
+
+This runner requires the handover-enabled versions of extraction.py,
+extraction_handover.py, transformation_input.py, data_profiling.py, and
+ data_cleaning.py. It never reads data/raw/ during Transformation.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS_DIR = PROJECT_ROOT / "src" / "pipeline"
+LOG_DIR = PROJECT_ROOT / "data" / "logs"
+EXTRACTION_LOG = LOG_DIR / "extraction_logs.jsonl"
+
+# Name, Python filename, fresh-result JSONL filename (first three and final
+# stages are checked for newly appended results, not old results).
+STAGES = [
+    ("Transformation Input", "transformation_input.py", "transformation_logs.jsonl"),
+    ("Data Profiling", "data_profiling.py", "profiling_logs.jsonl"),
+    ("Data Cleaning", "data_cleaning.py", "cleaning_logs.jsonl"),
+    ("Transformation", "transformation.py", "transformation_logs.jsonl"),
+    ("Transformation Validation", "transformation_validation.py", "transformation_validation_logs.jsonl"),
+    ("Transformation Acceptance", "transformation_acceptance.py", "transformation_acceptance_logs.jsonl"),
+]
+
+
+class PipelineError(RuntimeError):
+    """Controlled pipeline stopping reason (avoid misleading success)."""
+
+
+def announce(title):
+    print(f"\n{'=' * 64}\n{title}\n{'=' * 64}", flush=True)
+
+
+def file_offset(path):
+    """Mark where a stage's newly appended log output must begin."""
+    return path.stat().st_size if path.is_file() else 0
+
+
+def newly_appended_records(path, starting_offset):
+    """Read only records appended by the just-executed stage."""
+    if not path.is_file():
+        raise PipelineError(f"Stage did not create its log: {path}")
+    with path.open("rb") as handle:
+        handle.seek(starting_offset)
+        block = handle.read()
+    if not block.strip():
+        raise PipelineError(f"Stage did not append a fresh result to {path.name}.")
+    try:
+        records = [json.loads(line) for line in block.decode("utf-8").splitlines() if line.strip()]
+    except (UnicodeError, ValueError) as exc:
+        raise PipelineError(f"Invalid newly written JSONL in {path.name}: {exc}") from exc
+    if not records or not all(isinstance(entry, dict) for entry in records):
+        raise PipelineError(f"No valid new log entries in {path.name}.")
+    return records
+
+
+def run_script(name, filename, *arguments):
+    path = SCRIPTS_DIR / filename
+    if not path.is_file():
+        raise PipelineError(f"Missing pipeline script: {path}")
+    announce(f"RUNNING: {name}")
+    try:
+        result = subprocess.run(
+            [sys.executable, str(path), *arguments],
+            cwd=PROJECT_ROOT,
+            check=False,
+        )
+    except OSError as exc:
+        raise PipelineError(f"Unable to start {name}: {exc}") from exc
+    if result.returncode != 0:
+        raise PipelineError(
+            f"{name} FAILED (exit code {result.returncode}). "
+            "Downstream stages were NOT run. Read the error above."
+        )
+    print(f"COMPLETED: {name}", flush=True)
+
+
+def check_required_files(fetch):
+    required = [
+        "extraction.py",
+        "extraction_handover.py",
+        *(filename for _, filename, _ in STAGES),
+    ]
+    if fetch:
+        required.append("get_data.py")
+    missing = [name for name in required if not (SCRIPTS_DIR / name).is_file()]
+    if missing:
+        raise PipelineError(
+            "Missing files in src/pipeline/: " + ", ".join(missing)
+            + ". Install the handover-integrated pipeline files first."
+        )
+
+    # Prevent a silently installed OLD stage from loading mutable data/raw/.
+    for name in ("transformation_input.py", "data_profiling.py", "data_cleaning.py"):
+        source = (SCRIPTS_DIR / name).read_text(encoding="utf-8-sig")
+        if "load_verified_handover" not in source:
+            raise PipelineError(
+                f"{name} is not the handover-enabled version. "
+                "Replace it with the updated file before running ETL."
+            )
+
+
+def verify_handover(expected_run_id):
+    """Use the SAME helper as Transformation Input, Profiling and Cleaning."""
+    scripts_path = str(SCRIPTS_DIR)
+    if scripts_path not in sys.path:
+        sys.path.insert(0, scripts_path)
+    try:
+        from extraction_handover import load_verified_handover
+        run_id, _, counts, folder = load_verified_handover()
+    except Exception as exc:
+        raise PipelineError(f"Extraction handover verification FAILED: {exc}") from exc
+
+    if run_id != expected_run_id:
+        raise PipelineError(
+            f"Extraction run changed during ETL: expected {expected_run_id}, "
+            f"but verified handover belongs to {run_id}."
+        )
+    return folder, counts
+
+
+def check_latest_stage_log(label, log_name, start_offset, extraction_run_id, transformation=None):
+    """Block stale logs and detect wrong Extraction/Transformation batch IDs."""
+    entries = newly_appended_records(LOG_DIR / log_name, start_offset)
+    if label == "Transformation Input":
+        entries = [entry for entry in entries if entry.get("stage") == "TRANSFORMATION_INPUT"]
+    if not entries:
+        raise PipelineError(f"{label} did not append an expected log record.")
+    record = entries[-1]
+
+    if label in ("Transformation Input", "Data Profiling", "Data Cleaning"):
+        if record.get("extraction_run_id") != extraction_run_id:
+            raise PipelineError(
+                f"{label} used the wrong Extraction run: "
+                f"{record.get('extraction_run_id')} instead of {extraction_run_id}."
+            )
+        if record.get("status") != "SUCCESS":
+            raise PipelineError(f"{label} did not report SUCCESS in its new log.")
+
+    if label == "Transformation":
+        if record.get("parent_run_id") != extraction_run_id:
+            raise PipelineError(
+                "Transformation parent Extraction run ID does not match the "
+                "validated handover."
+            )
+        if record.get("status") not in ("SUCCESS", "WARNING"):
+            raise PipelineError(f"Transformation reported {record.get('status')}.")
+        if not record.get("batch_id") or not record.get("run_id"):
+            raise PipelineError("Transformation did not log a valid batch/run ID.")
+
+    if label == "Transformation Validation":
+        if record.get("overall_status") not in ("SUCCESS", "WARNING"):
+            raise PipelineError(
+                f"Transformation Validation reported {record.get('overall_status')}."
+            )
+
+    if label == "Transformation Acceptance":
+        if not transformation:
+            raise PipelineError("Missing Transformation batch metadata.")
+        if record.get("batch_id") != transformation.get("batch_id"):
+            raise PipelineError("Acceptance log does not match the Transformation batch.")
+        if record.get("transformation_run_id") != transformation.get("run_id"):
+            raise PipelineError("Acceptance log Transformation run ID does not match.")
+        if record.get("parent_extraction_run_id") != extraction_run_id:
+            raise PipelineError("Acceptance log Extraction run ID does not match handover.")
+
+    return record
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--fetch", action="store_true",
+        help="Run get_data.py first; WARNING: overwrites your data/raw/ JSON files.",
+    )
+    parser.add_argument(
+        "--prefect-extraction", action="store_true",
+        help="Track Extraction as a Prefect flow instead of running extraction.py --local.",
+    )
+    args = parser.parse_args()
+
+    try:
+        check_required_files(args.fetch)
+        announce("EduLITE ETL: EXTRACTION -> VERIFIED HANDOVER -> TRANSFORMATION")
+        print(f"Project root: {PROJECT_ROOT}", flush=True)
+        print("Transformation source: verified Extraction handover (NOT data/raw/)", flush=True)
+
+        if args.fetch:
+            run_script("MongoDB Data Fetch (overwrites data/raw/)", "get_data.py")
+
+        extraction_log_start = file_offset(EXTRACTION_LOG)
+        run_script(
+            "Extraction Validation and Handover Creation",
+            "extraction.py",
+            *(() if args.prefect_extraction else ("--local",)),
+        )
+        new_attempts = [
+            entry for entry in newly_appended_records(EXTRACTION_LOG, extraction_log_start)
+            if entry.get("table_or_file_name") in ("PIPELINE_SUMMARY", "PIPELINE_ERROR")
+        ]
+        if not new_attempts:
+            raise PipelineError("Extraction created no fresh PIPELINE_SUMMARY log.")
+        latest = new_attempts[-1]
+        if latest.get("table_or_file_name") != "PIPELINE_SUMMARY" or latest.get("extraction_status") != "SUCCESS":
+            raise PipelineError("The current Extraction attempt did not succeed.")
+        extraction_run_id = latest.get("pipeline_run_id")
+        if not isinstance(extraction_run_id, str) or not extraction_run_id:
+            raise PipelineError("Extraction success log has no valid pipeline_run_id.")
+
+        folder, counts = verify_handover(extraction_run_id)
+        announce("EXTRACTION HANDOVER VERIFIED")
+        print(f"Extraction run: {extraction_run_id}", flush=True)
+        print(f"Source folder:  {folder}", flush=True)
+        for collection, count in counts.items():
+            print(f"  {collection}: {count} records", flush=True)
+
+        transformation = None
+        for index, (label, filename, log_name) in enumerate(STAGES, start=1):
+            # Every stage must continue to reference THIS successful handover.
+            verify_handover(extraction_run_id)
+            start_offset = file_offset(LOG_DIR / log_name)
+            run_script(f"[{index}/{len(STAGES)}] {label}", filename)
+            record = check_latest_stage_log(
+                label, log_name, start_offset, extraction_run_id, transformation
+            )
+            if label == "Transformation":
+                transformation = record
+            verify_handover(extraction_run_id)
+
+        decision = record.get("acceptance_decision")
+        action = record.get("pipeline_action")
+        announce("FINAL ETL RESULT")
+        print(f"Extraction run:    {extraction_run_id}")
+        print(f"Transformation:    {transformation['batch_id']}")
+        print(f"Acceptance:        {decision}")
+        print(f"Pipeline action:   {action}")
+
+        if decision == "APPROVED" and action == "PROCEED_TO_LOAD":
+            print("SUCCESS: Accepted batch is eligible for Load verification.")
+            return 0
+        if decision == "MANUAL_REVIEW" and action == "HOLD_BATCH":
+            print("COMPLETED WITH HOLD: Batch needs manual review; do NOT load.")
+            return 0
+        if decision == "REJECTED" and action == "STOP_AND_QUARANTINE":
+            print("FAILED ACCEPTANCE: Batch rejected; do NOT load.")
+            return 1
+        raise PipelineError(f"Unexpected Acceptance decision/action: {decision} / {action}")
+
+    except (PipelineError, OSError, UnicodeError) as exc:
+        print(f"\nPIPELINE STOPPED: {exc}", file=sys.stderr, flush=True)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

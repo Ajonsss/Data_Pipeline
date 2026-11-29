@@ -4,12 +4,21 @@ from pathlib import Path
 
 from bson import json_util
 
+if __package__:
+    from .extraction_handover import load_verified_handover
+else:
+    from extraction_handover import load_verified_handover
+
+if __package__:
+    from .validation_counter_report import count_batch, print_counter_report
+else:
+    from validation_counter_report import count_batch, print_counter_report
+
 # --------------------------------------------------
 # PATHS AND CONFIGURATION
 # --------------------------------------------------
 
 PIPELINE_DIR = Path(__file__).resolve().parents[2]
-RAW_DIR = PIPELINE_DIR / "data" / "raw"
 CLEAN_DIR = PIPELINE_DIR / "data" / "cleaned"
 LOG_DIR = PIPELINE_DIR / "data" / "logs"
 
@@ -55,22 +64,9 @@ def valid_integer(value):
 
 
 def load_raw_files():
-    data = {}
-
-    for name in COLLECTIONS:
-        path = RAW_DIR / f"{name}.json"
-
-        if not path.is_file():
-            raise FileNotFoundError(f"Missing input file: {path}")
-
-        records = json_util.loads(path.read_text(encoding="utf-8"))
-
-        if not isinstance(records, list):
-            raise ValueError(f"{name}.json must contain a JSON array.")
-
-        data[name] = records
-
-    return data
+    """Read the latest verified extraction handover, not data/raw/."""
+    run_id, data, _, handover_dir = load_verified_handover()
+    return data, run_id, handover_dir
 
 
 def log_rejection(table, index, record, reasons):
@@ -140,6 +136,32 @@ def validate_numeric_fields(table, record):
     return reasons
 
 
+def missing_field_summary(table, records):
+    """Count absent/null/blank required values before Cleaning removes rows."""
+    counts = {}
+    affected_records = 0
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        missing_in_record = False
+        for field in REQUIRED_FIELDS[table]:
+            if field not in record or missing(record.get(field)):
+                counts[field] = counts.get(field, 0) + 1
+                missing_in_record = True
+        affected_records += int(missing_in_record)
+    return {
+        "missing_required_field_values": sum(counts.values()),
+        "records_with_missing_required": affected_records,
+        "missing_required_by_field": counts,
+        "missing_optional_date": (
+            sum(
+                "date" not in record or missing(record.get("date"))
+                for record in records if isinstance(record, dict)
+            ) if table == "assessments" else 0
+        ),
+    }
+
+
 def clean_collection(table, records):
     """Trim names, validate fields, and keep the first unique ID."""
     cleaned = []
@@ -147,6 +169,10 @@ def clean_collection(table, records):
     rejected_count = 0
 
     for index, original in enumerate(records):
+        if not isinstance(original, dict):
+            log_rejection(table, index, {}, ["C-00: Invalid record structure (not an object)"])
+            rejected_count += 1
+            continue
         record = clean_name_fields(original)
         reasons = validate_required_fields(table, record)
         reasons.extend(validate_numeric_fields(table, record))
@@ -196,13 +222,20 @@ def reject_orphans(table, records, field, valid_parent_ids):
 
 
 def main():
+    print("STARTED: Data Cleaning (verified Extraction handover)", flush=True)
+    print(f"Expected Cleaning log: {CLEANING_LOG}", flush=True)
     started = timestamp()
     CLEAN_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-    raw_data = load_raw_files()
+    raw_data, extraction_run_id, handover_dir = load_raw_files()
+    handover_validation_counters = count_batch(raw_data, REQUIRED_FIELDS)
     cleaned_data = {}
     summary = {}
+    input_missing = {
+        table: missing_field_summary(table, raw_data[table])
+        for table in COLLECTIONS
+    }
 
     # Start a fresh rejection log for this run.
     # The summary log remains append-only.
@@ -313,6 +346,10 @@ def main():
     cleaned_data["assessmentScores"] = valid_scores
     summary["assessmentScores"]["clean_records"] = len(valid_scores)
 
+    # Preserve missing-field detail in the append-only Cleaning log.
+    for table in COLLECTIONS:
+        summary[table].update(input_missing[table])
+
     # Save each cleaned collection separately from raw files.
     for table, records in cleaned_data.items():
         output_path = CLEAN_DIR / f"{table}.json"
@@ -326,6 +363,8 @@ def main():
         "cleaning_run_id": (
             f"CLN_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         ),
+        "extraction_run_id": extraction_run_id,
+        "source_handover_directory": str(handover_dir),
         "start_timestamp": started,
         "end_timestamp": finished,
         "status": "SUCCESS",
@@ -336,15 +375,44 @@ def main():
 
     with CLEANING_LOG.open("a", encoding="utf-8") as file:
         file.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
+    print(f"Cleaning log appended: {CLEANING_LOG}", flush=True)
 
-    print("Data cleaning completed.")
-    for table, counts in summary.items():
+    print_counter_report("DATA CLEANING - INPUT HANDOVER VALIDATION COUNTERS", handover_validation_counters)
+    print_counter_report(
+        "DATA CLEANING - CLEANED OUTPUT VALIDATION COUNTERS",
+        count_batch(cleaned_data, REQUIRED_FIELDS),
+    )
+    print("\nDATA CLEANING - MISSING FIELDS AND REJECTIONS")
+    print(f"Verified Extraction handover: {handover_dir}")
+    for table in COLLECTIONS:
+        counts = summary[table]
+        field_details = ", ".join(
+            f"{field}={count}"
+            for field, count in sorted(counts["missing_required_by_field"].items())
+        ) or "none"
         print(
             f"{table}: input={counts['input_records']}, "
             f"clean={counts['clean_records']}, "
             f"rejected={counts['rejected_records']}"
         )
-
+        print(
+            f"  Missing required values={counts['missing_required_field_values']} "
+            f"in {counts['records_with_missing_required']} record(s); "
+            f"by field: {field_details}"
+        )
+        if table == "assessments":
+            print(
+                f"  Missing optional date={counts['missing_optional_date']} "
+                "(not rejected solely for this)"
+            )
+    print(
+        "CLEANING TOTALS: "
+        f"input={sum(row['input_records'] for row in summary.values())}, "
+        f"clean={sum(row['clean_records'] for row in summary.values())}, "
+        f"rejected={sum(row['rejected_records'] for row in summary.values())}, "
+        f"missing_required_field_values={sum(row['missing_required_field_values'] for row in summary.values())}"
+    )
+    print("Note: missing-field values and rejected-record counts are different metrics.")
     print(f"Clean files saved in: {CLEAN_DIR}")
     print(f"Rejected records logged in: {REJECTED_LOG}")
 

@@ -145,3 +145,68 @@ The proposed target will use SQLite's standard `main` schema, without separate s
 - **Current-state field:** `fact_term_grades.is_current` distinguishes keys present in the most recent successful snapshot from keys no longer present. Because matching records will be overwritten, the design does **not** provide full SCD Type 2 history; fields such as `effective_from` and `effective_to` are not included.
 - **Source-to-target mapping:** `components.written_work.percentage → written_work_percentage`; `components.performance_task.percentage → performance_task_percentage`; `components.summative_test.component_percentage → summative_test_percentage`. All other target grade fields are copied from their matching transformed fields. Grades will not be recalculated.
 
+## 3. Load Strategy and Rules
+
+### 3.1 Load Type and Write Logic
+
+| Table | Load type | Write operation | Match key | On failure |
+|---|---|---|---|---|
+| `dim_sections` | Incremental / SCD Type 1 | Insert new section, update existing name. | `section_id` | Roll back batch and stop. |
+| `dim_subjects` | Incremental / SCD Type 1 | Insert new subject, update existing name. | `subject_id` | Roll back batch and stop. |
+| `dim_students` | Incremental / SCD Type 1 | Insert new student, update descriptive and section fields. | `student_id` | Roll back batch and stop. |
+| `fact_term_grades` | Incremental upsert of a complete approved snapshot | Insert new fact keys; update existing keys; mark missing older keys `is_current=0`. | `(student_id, subject_id, term)` | Roll back batch and stop. |
+| `load_batches` | Batch audit insert / guarded update | Store one successful Load result per batch ID. | `batch_id` | Roll back batch and stop. |
+
+Each incoming batch is expected to represent a **complete approved snapshot**. The proposed database operation will use upserts rather than truncating and reloading entire tables, providing current-state reporting without duplicating existing term results.
+
+### 3.2 Changing, Deleted, and Late-Arriving Data
+
+- **Changed records:** An existing student, section, subject, or term-grade key is updated in place (SCD Type 1 behavior).
+- **Records omitted from a later approved complete snapshot:** Fact keys not present in the latest snapshot are changed to `is_current=0`, not physically removed. Current reports must filter on `is_current=1`.
+- **Late-arriving or corrected grades:** A subsequent approved Transformation batch will be able to upsert the corrected key and replace its current values. The Load Stage will not separately reconstruct historical grade values for late arrivals.
+- **Schema changes:** Missing, extra, or incorrectly typed target columns cause a critical schema-check failure; invalid source record structure also stops the batch. The schema must be deliberately updated and retested before loading a changed data contract.
+- **Unknown or unmatched dimensions:** The pipeline does not insert synthetic “Unknown” dimension members. Dimensions are built from the validated term-grade records first; invalid identifiers or conflicting dimension attributes cause the batch to be rejected.
+
+### 3.3 Load Order, Transaction, and Rollback
+
+The Load Stage will open the SQLite target, enable foreign-key enforcement, validate the target schema, and begin a `BEGIN IMMEDIATE` transaction. The transaction will:
+
+1. Checks `load_batches` for a previously successful use of the batch ID.
+2. Upserts section, subject, and student dimensions.
+3. Upserts term-grade facts and updates current/inactive flags.
+4. Performs all post-load reconciliation checks **before** commit.
+5. Inserts or updates the successful `load_batches` audit entry and issues `COMMIT`.
+
+Any write error, critical constraint failure, or failed reconciliation will trigger `ROLLBACK` so that no partial fact-and-dimension batch is committed. Failed attempts will be recorded in Loading logs. Target tables may exist before the transaction begins; that does not authorize a partial data load.
+
+### 3.4 Rerun, Recovery, and Idempotency
+
+The primary idempotency control will be `load_batches.batch_id`. A successfully completed batch must not be loaded again; the expected action is `SKIPPED` with no data changes when the batch ID and Transformation run match. A batch ID already associated with another successful Transformation run will be rejected. A batch that failed before commit may be rerun after its cause is corrected.
+
+The proposed retry policy allows up to **two additional attempts** for SQLite lock/busy errors, with a **two-second wait** between retries. Other failures require investigation before rerunning. Non-critical review holds may be released only with recorded reviewer approval and remarks; critical failures cannot be overridden. Recovery should reuse the same approved source snapshot without recalculating grades.
+
+## 4. Pre-Load Validation Checks
+
+The following checks will be performed before writing new fact data. **Critical** failures must stop Loading; **non-critical** warnings will hold the batch until reviewed.
+
+| Check name | Target | Purpose | Measurable validation criteria | Severity |
+|---|---|---|---|---|
+| Approved handover status | Transformation manifest | Prevent unapproved publication. | `acceptance_decision=APPROVED` and `pipeline_action=PROCEED_TO_LOAD`; requested run ID matches manifest. | Critical |
+| Handover completeness | Three approved JSON outputs | Ensure exact batch evidence is present. | Exactly three expected filenames; approved paths exist within the run's output folder; files parse as arrays of objects. | Critical |
+| Input counts and lineage | Manifest and output records | Prevent wrong-batch or incomplete input. | Each output count equals manifest count; term count equals `record_counts.records_output`; run and batch IDs are valid. | Critical |
+| Student–subject reconciliation | `student_subject_results.json`, `term_grade_results.json` | Detect missing or duplicated groups. | Distinct `(student_id, subject_id)` pairs match between files; no duplicate summary pair. | Critical |
+| Exclusion explanations | `excluded_records.json` | Confirm excluded records remain explained. | Every excluded record has a nonempty `reason`. | Critical |
+| Required fields and domains | `fact_term_grades` input | Enforce the reporting contract. | IDs, batch ID, grade level, term, status, and grade-status consistency pass; term 1–3; percentages and initial grade 0–100 when present; official term grade null or integer 0–100. | Critical |
+| Natural-key uniqueness | Input term results | Prevent duplicate fact entries. | No duplicate `(student_id, subject_id, term)` keys. | Critical |
+| Consistent dimension attributes | Input dimension identifiers | Avoid contradictory parent records. | No conflicting name, grade-level, or section values for the same applicable dimension key within the batch. | Critical |
+| Missing official grade / description | Optional term-grade and name columns | Identify incomplete report values without inventing them. | Null official term grade or null descriptive name produces a warning; load is held pending review. | Non-critical |
+| Database connection and write access | SQLite target | Ensure the target can be written. | Target directory is usable; SQLite connection succeeds; transaction can start; errors stop or follow the configured lock retry policy. | Critical |
+| Target schema and constraints | All five target tables | Prevent mismatched table definitions. | Expected tables/columns and declared types and primary keys match; required foreign keys are present and enabled; `PRAGMA quick_check` returns `ok`. | Critical |
+| Storage capacity | Target filesystem | Reduce risk of disk-full loading. | Free bytes are at least `1 MiB + (4 × approved source bytes)` according to the loader's estimate. | Critical |
+| Duplicate-batch check | `load_batches.batch_id` | Prevent double insertion. | A prior successful identical batch is skipped; conflicting reuse of its batch ID by another Transformation run is rejected. | Critical / controlled skip |
+
+Each pre-load check will contribute to a `PASS`, `WARNING`, or `FAILED` result. Warnings alone will not authorize publication; approval requires an identified reviewer and written remarks. A critical failure cannot be approved by exception.
+
+
+
+

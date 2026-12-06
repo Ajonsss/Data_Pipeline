@@ -62,3 +62,86 @@ The expected number of fact records in each batch will be taken from the approve
 - File-path boundaries, input counts, and source structures will be checked; SHA-256 digests will be recorded for traceability. Signed or independently stored checksum authentication is outside the defined load contract.
 - Data retrieval remains separate from the Extraction → Transformation → Loading workflow and is outside the Load Stage.
 
+## 2. Target Tables and Column Specification
+
+### 2.1 Target Table Overview
+
+| Table | Type | Purpose / reason for inclusion | Primary or match key | Relationships / key constraints |
+|---|---|---|---|---|
+| `dim_sections` | Dimension | Resolve student section names in reports. | `section_id` (`TEXT`, PK) | `section_id` NOT NULL and unique through PK. |
+| `dim_subjects` | Dimension | Resolve subject names used in term-grade reporting. | `subject_id` (`TEXT`, PK) | `subject_id` NOT NULL and unique through PK. |
+| `dim_students` | Dimension | Identify students, grade levels, and their section assignments. | `student_id` (`TEXT`, PK) | `section_id` FK to `dim_sections`; `grade_level` positive integer. |
+| `fact_term_grades` | Fact | Store each student's already-calculated term result for a subject. | Composite PK `(student_id, subject_id, term)` | FKs to student, section, and subject dimensions; permitted term and grade domains. |
+| `load_batches` | Audit / control | Trace successful loads and detect previously completed batches. | `batch_id` (`TEXT`, PK) | Stores linked run IDs, batch window, row counts, validation evidence, and reviewer details. |
+
+The proposed target will use SQLite's standard `main` schema, without separate staging tables or partitions.
+
+### 2.2 Important Columns, Data Types, and Constraints
+
+**`dim_sections`**
+
+| Column | Type | Rule / use |
+|---|---|---|
+| `section_id` | `TEXT` | Primary key; NOT NULL; match key for section upsert. |
+| `section_name` | `TEXT` | Nullable descriptive label; overwritten if revised. |
+
+**`dim_subjects`**
+
+| Column | Type | Rule / use |
+|---|---|---|
+| `subject_id` | `TEXT` | Primary key; NOT NULL; match key for subject upsert. |
+| `subject_name` | `TEXT` | Nullable descriptive label; overwritten if revised. |
+
+**`dim_students`**
+
+| Column | Type | Rule / use |
+|---|---|---|
+| `student_id` | `TEXT` | Primary key; NOT NULL; match key for student upsert. |
+| `student_name` | `TEXT` | Nullable student display name. |
+| `grade_level` | `INTEGER` | NOT NULL; positive integer CHECK. |
+| `section_id` | `TEXT` | NOT NULL; foreign key to `dim_sections.section_id`. |
+
+**`fact_term_grades`**
+
+| Column | Type | Rule / use |
+|---|---|---|
+| `student_id` | `TEXT` | NOT NULL; FK to `dim_students`; part of composite PK. |
+| `student_name` | `TEXT` | Nullable descriptive snapshot value. |
+| `grade_level` | `INTEGER` | NOT NULL; positive integer. |
+| `section_id` | `TEXT` | NOT NULL; FK to `dim_sections`. |
+| `section_name` | `TEXT` | Nullable descriptive snapshot value. |
+| `subject_id` | `TEXT` | NOT NULL; FK to `dim_subjects`; part of composite PK. |
+| `subject_name` | `TEXT` | Nullable descriptive snapshot value. |
+| `term` | `INTEGER` | NOT NULL; one of **1, 2, 3**; part of composite PK. |
+| `status` | `TEXT` | NOT NULL; `COMPLETE` or `INCOMPLETE`. |
+| `written_work_percentage` | `REAL` | Nullable; otherwise 0–100. |
+| `performance_task_percentage` | `REAL` | Nullable; otherwise 0–100. |
+| `summative_test_percentage` | `REAL` | Nullable; otherwise 0–100. |
+| `initial_grade` | `REAL` | Nullable; otherwise 0–100, subject to its status consistency rule. |
+| `term_grade` | `INTEGER` | Nullable when unavailable; otherwise official whole-number grade **0–100**. |
+| `term_grade_status` | `TEXT` | NOT NULL; `COMPLETE`, `INCOMPLETE`, or `AWAITING_TRANSMUTATION`. |
+| `batch_id` | `TEXT` | NOT NULL; identifies the latest batch that inserted or updated this fact. |
+| `is_current` | `INTEGER` | NOT NULL; default `1`; CHECK value is `0` or `1`. |
+
+**`load_batches` — important audit columns**
+
+| Column(s) | Type | Rule / purpose |
+|---|---|---|
+| `batch_id` | `TEXT` | Primary key; prevents duplicate successful batch processing. |
+| `load_run_id`, `transformation_run_id` | `TEXT` | NOT NULL; trace the load to its Transformation execution. |
+| `parent_extraction_run_id`, `batch_window` | `TEXT` | Nullable lineage information copied from the manifest. |
+| `load_type`, `target_table`, `start_time`, `end_time`, `status` | `TEXT` | NOT NULL; method, target, timestamps, and outcome. |
+| `records_received`, `records_inserted`, `records_updated`, `records_rejected` | `INTEGER` | NOT NULL; per-batch reconciliation counters. |
+| `validation_results` | `TEXT` | NOT NULL; JSON-encoded pre-load and post-load results. |
+| `duration_seconds` | `REAL` | NOT NULL; measured Loading duration. |
+| `code_version` | `TEXT` | NOT NULL; Loading program version. |
+| `reviewer`, `remarks`, `error_message` | `TEXT` | Nullable; manual review and error context when applicable. |
+
+### 2.3 Primary Keys, Foreign Keys, Indexes, and History
+
+- **Primary keys:** `dim_sections.section_id`, `dim_subjects.subject_id`, `dim_students.student_id`, `load_batches.batch_id`, and the three-column fact key. SQLite PK constraints provide uniqueness and support matching.
+- **Foreign keys:** `dim_students.section_id → dim_sections.section_id`; `fact_term_grades.student_id → dim_students.student_id`; `fact_term_grades.section_id → dim_sections.section_id`; `fact_term_grades.subject_id → dim_subjects.subject_id`. Enforcement is enabled using `PRAGMA foreign_keys=ON`.
+- **Explicit indexes:** `idx_fact_term_grades_batch` on `fact_term_grades(batch_id)` and `idx_fact_term_grades_subject` on `fact_term_grades(subject_id)`.
+- **Current-state field:** `fact_term_grades.is_current` distinguishes keys present in the most recent successful snapshot from keys no longer present. Because matching records will be overwritten, the design does **not** provide full SCD Type 2 history; fields such as `effective_from` and `effective_to` are not included.
+- **Source-to-target mapping:** `components.written_work.percentage → written_work_percentage`; `components.performance_task.percentage → performance_task_percentage`; `components.summative_test.component_percentage → summative_test_percentage`. All other target grade fields are copied from their matching transformed fields. Grades will not be recalculated.
+

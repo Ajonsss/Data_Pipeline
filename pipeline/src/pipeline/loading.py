@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import shutil
 import sqlite3
 import sys
@@ -26,6 +27,24 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
+
+
+def _fallback_decorator(*d_args, **d_kwargs):
+    def wrap(func):
+        func.fn = func
+        return func
+    if len(d_args) == 1 and callable(d_args[0]) and not d_kwargs:
+        return wrap(d_args[0])
+    return wrap
+
+
+if os.getenv("EDULITE_DISABLE_PREFECT", "").lower() in ("1", "true", "yes"):
+    flow = _fallback_decorator
+else:
+    try:
+        from prefect import flow
+    except ImportError:
+        flow = _fallback_decorator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
@@ -184,7 +203,12 @@ def _valid_percentage(value: Any) -> bool:
     )
 
 
-def validate_data_integrity(records: list[dict[str, Any]]) -> dict[str, Any]:
+def validate_data_integrity(
+    records: list[dict[str, Any]],
+    valid_student_ids: set[str] | None = None,
+    valid_subject_ids: set[str] | None = None,
+    valid_section_ids: set[str] | None = None,
+) -> dict[str, Any]:
     """Strict pre-load checks. Invalid rows stop the *entire* load batch."""
     seen: set[tuple[Any, Any, Any]] = set()
     students: dict[str, tuple[Any, Any, Any]] = {}
@@ -193,6 +217,7 @@ def validate_data_integrity(records: list[dict[str, Any]]) -> dict[str, Any]:
     errors: list[str] = []
     rejected: list[dict[str, Any]] = []
     warnings: list[str] = []
+    valid_rows: list[dict[str, Any]] = []
     for index, row in enumerate(records):
         issues = []
         for field in REQUIRED_FIELDS:
@@ -236,6 +261,12 @@ def validate_data_integrity(records: list[dict[str, Any]]) -> dict[str, Any]:
         student_id = row.get("student_id")
         section_id = row.get("section_id")
         subject_id = row.get("subject_id")
+        if valid_student_ids is not None and isinstance(student_id, str) and student_id not in valid_student_ids:
+            issues.append(f"Invalid foreign key reference: student_id '{student_id}'")
+        if valid_section_ids is not None and isinstance(section_id, str) and section_id not in valid_section_ids:
+            issues.append(f"Invalid foreign key reference: section_id '{section_id}'")
+        if valid_subject_ids is not None and isinstance(subject_id, str) and subject_id not in valid_subject_ids:
+            issues.append(f"Invalid foreign key reference: subject_id '{subject_id}'")
         if isinstance(student_id, str):
             identity = (row.get("student_name"), row.get("grade_level"), section_id)
             if student_id in students and students[student_id] != identity:
@@ -260,13 +291,115 @@ def validate_data_integrity(records: list[dict[str, Any]]) -> dict[str, Any]:
         if issues:
             errors.extend(f"Record {index}: {message}" for message in issues)
             rejected.append({"record_index": index, "key": key, "reasons": issues})
+        else:
+            valid_rows.append(row)
     return {
         "valid": bool(records) and not errors,
         "errors": errors or (["No term-grade records to load"] if not records else []),
         "invalid_records": rejected,
         "warnings": warnings,
         "eligible_records": records if not errors else [],
+        "valid_records": valid_rows,
     }
+
+
+def validate_existing_records(
+    prepared_records: list[dict[str, Any]],
+    db_connection: Any,
+) -> dict[str, list[dict[str, Any]]]:
+    """Identify records already present in a target DB response and exclude them."""
+    existing_keys = set(db_connection.fetch_existing_keys())
+    existing_records: list[dict[str, Any]] = []
+    eligible_records: list[dict[str, Any]] = []
+    for rec in prepared_records:
+        if record_primary_key(rec) in existing_keys:
+            existing_records.append(rec)
+        else:
+            eligible_records.append(rec)
+    return {
+        "existing_records": existing_records,
+        "eligible_records": eligible_records,
+    }
+
+
+def identify_new_records(
+    prepared_records: list[dict[str, Any]],
+    db_connection: Any,
+) -> list[dict[str, Any]]:
+    """Return only new records not present in the target DB response."""
+    return validate_existing_records(prepared_records, db_connection)["eligible_records"]
+
+
+def validate_records_for_loading(
+    transformed_records: Iterable[dict[str, Any]],
+    batch_id: str | None = None,
+    valid_student_ids: set[str] | None = None,
+    valid_subject_ids: set[str] | None = None,
+    valid_section_ids: set[str] | None = None,
+) -> dict[str, Any]:
+    """Prepare and run full pre-load integrity validation on transformed records."""
+    prepared = prepare_records_for_loading(transformed_records, batch_id=batch_id)
+    return validate_data_integrity(
+        prepared,
+        valid_student_ids=valid_student_ids,
+        valid_subject_ids=valid_subject_ids,
+        valid_section_ids=valid_section_ids,
+    )
+
+
+def execute_database_load(
+    db_connection: Any,
+    records: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Insert records via a DB connection interface; commit on success or rollback on error."""
+    if not records:
+        return {
+            "status": "SUCCESS",
+            "records_inserted": 0,
+            "rolled_back": False,
+            "error_type": None,
+            "error_message": None,
+        }
+    try:
+        db_connection.insert_records(records)
+        db_connection.commit()
+        return {
+            "status": "SUCCESS",
+            "records_inserted": len(records),
+            "rolled_back": False,
+            "error_type": None,
+            "error_message": None,
+        }
+    except Exception as exc:
+        rolled_back = False
+        if hasattr(db_connection, "rollback") and callable(db_connection.rollback):
+            db_connection.rollback()
+            rolled_back = True
+        return {
+            "status": "FAILED",
+            "records_inserted": 0,
+            "rolled_back": rolled_back,
+            "error_type": type(exc).__name__,
+            "error_message": f"Database insertion failed: {exc}",
+        }
+
+
+def handle_database_connection(
+    db_connector: Any,
+    records: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Open a DB connection via `db_connector` and load; on connection error never insert."""
+    try:
+        db_connection = db_connector()
+    except Exception as exc:
+        return {
+            "status": "FAILED",
+            "error_type": "CONNECTION_ERROR",
+            "error_message": f"Database connection failed: {exc}",
+            "records_inserted": 0,
+            "rolled_back": False,
+        }
+    return execute_database_load(db_connection, records)
 
 
 def _load_acceptance_verifier():
@@ -278,7 +411,65 @@ def _load_acceptance_verifier():
     return verify_load_eligibility
 
 
-def load_approved_handover(run_id: str) -> tuple[dict, dict[str, list], dict[str, str]]:
+def _resolve_handover_file(raw_path: str) -> Path:
+    """Resolve either a project-relative handover path or a legacy absolute path."""
+    path = Path(raw_path)
+    if not path.is_absolute():
+        return (PROJECT_ROOT / path).resolve()
+    return path.resolve()
+
+
+def _iter_approved_manifests() -> list[tuple[Path, dict[str, Any]]]:
+    """Return readable APPROVED handover manifests from APPROVED_DIR."""
+    if not APPROVED_DIR.is_dir():
+        return []
+    manifests: list[tuple[Path, dict[str, Any]]] = []
+    for manifest_path in sorted(APPROVED_DIR.glob("*.json")):
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if (
+            isinstance(data, dict)
+            and data.get("acceptance_decision") == "APPROVED"
+            and data.get("pipeline_action") == "PROCEED_TO_LOAD"
+            and _present_string(data.get("transformation_run_id"))
+        ):
+            manifests.append((manifest_path, data))
+    return manifests
+
+
+def find_latest_approved_run_id() -> str:
+    """Find the newest APPROVED Transformation run ID in data/handover/approved/."""
+    manifests = _iter_approved_manifests()
+    if not manifests:
+        raise LoadError(f"No approved Transformation handover manifests found in {APPROVED_DIR}")
+    _, latest = max(
+        manifests,
+        key=lambda pair: (str(pair[1].get("decision_timestamp") or ""), pair[0].stat().st_mtime),
+    )
+    return latest["transformation_run_id"]
+
+
+def find_approved_run_id_by_batch_id(batch_id: str) -> str:
+    """Resolve the APPROVED Transformation run ID matching a given batch_id."""
+    if not _present_string(batch_id):
+        raise LoadError("A valid batch ID is required")
+    matches = [
+        data["transformation_run_id"]
+        for _, data in _iter_approved_manifests()
+        if data.get("batch_id") == batch_id
+    ]
+    if not matches:
+        raise LoadError(f"No approved Transformation handover found for batch_id '{batch_id}'")
+    if len(matches) > 1:
+        raise LoadError(f"Multiple approved handovers found for batch_id '{batch_id}': {matches}")
+    return matches[0]
+
+
+def load_approved_handover(
+    run_id: str, expected_batch_id: str | None = None
+) -> tuple[dict, dict[str, list], dict[str, str]]:
     """Read exactly the three preserved files named in the approved manifest."""
     if not _present_string(run_id) or Path(run_id).name != run_id:
         raise LoadError("A valid Transformation run ID is required")
@@ -288,6 +479,10 @@ def load_approved_handover(run_id: str) -> tuple[dict, dict[str, list], dict[str
     batch_id = manifest.get("batch_id")
     if not _present_string(batch_id):
         raise LoadError("Approved handover has no valid batch ID")
+    if expected_batch_id is not None and batch_id != expected_batch_id:
+        raise LoadError(
+            f"Approved handover batch_id mismatch: expected '{expected_batch_id}', found '{batch_id}'"
+        )
     if manifest.get("acceptance_decision") != "APPROVED" or manifest.get("pipeline_action") != "PROCEED_TO_LOAD":
         raise LoadError("Handover is not APPROVED for Load")
     actual = {entry.get("filename"): entry for entry in manifest["output_files"]}
@@ -297,7 +492,7 @@ def load_approved_handover(run_id: str) -> tuple[dict, dict[str, list], dict[str
     loaded: dict[str, list] = {}
     hashes = {}
     for name in sorted(SOURCE_FILES):
-        path = Path(actual[name]["path"]).resolve()
+        path = _resolve_handover_file(actual[name]["path"])
         # Prevent a manifest from directing Loading back to mutable source/output folders.
         if path.parent != accepted_root or path.name != name:
             raise LoadError(f"Unsafe or unexpected approved handover path for {name}")
@@ -513,6 +708,7 @@ def run_loading_pipeline(
     remarks: str | None = None,
     retries: int = 2,
     retry_wait_seconds: float = 2.0,
+    expected_batch_id: str | None = None,
 ) -> dict[str, Any]:
     """Execute approved Load atomically; return auditable batch metadata."""
     started = time.monotonic()
@@ -521,7 +717,9 @@ def run_loading_pipeline(
         "run_id": f"LOAD_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S_%f')}_{uuid.uuid4().hex[:6]}",
         "transformation_run_id": transformation_run_id,
         "parent_extraction_run_id": None,
-        "batch_id": None,
+        "batch_id": expected_batch_id,
+        "handover_manifest": str(APPROVED_DIR / f"{transformation_run_id}.json"),
+        "excluded_records_count": 0,
         "batch_window": None,
         "table_name": TARGET_TABLE,
         "load_type": "INCREMENTAL_UPSERT_SCD1",
@@ -548,12 +746,15 @@ def run_loading_pipeline(
     }
     conn = None
     try:
-        manifest, files, hashes = load_approved_handover(transformation_run_id)
+        manifest, files, hashes = load_approved_handover(
+            transformation_run_id, expected_batch_id=expected_batch_id
+        )
         meta["batch_id"] = manifest["batch_id"]
         meta["batch_window"] = manifest.get("batch_window")
         meta["parent_extraction_run_id"] = manifest.get("parent_extraction_run_id")
         meta["source_file_sha256"] = hashes
         meta["handover_decision"] = manifest["acceptance_decision"]
+        meta["excluded_records_count"] = len(files["excluded_records.json"])
         records = prepare_records_for_loading(files["term_grade_results.json"], manifest["batch_id"])
         meta["records_received"] = len(records)
         checked = validate_data_integrity(records)
@@ -707,9 +908,34 @@ def run_loading_pipeline(
 
 
 
+@flow(name="EduLITE Stage 3 Loading")
+def loading_flow(
+    run_id: str,
+    target_database: Path = DEFAULT_TARGET_DB,
+    approve_warnings: bool = False,
+    reviewer: str | None = None,
+    remarks: str | None = None,
+    retries: int = 2,
+    retry_wait_seconds: float = 2.0,
+    expected_batch_id: str | None = None,
+) -> dict[str, Any]:
+    """Prefect flow wrapper for Stage 3 Loading."""
+    return run_loading_pipeline(
+        run_id,
+        target_database,
+        approve_warnings=approve_warnings,
+        reviewer=reviewer,
+        remarks=remarks,
+        retries=retries,
+        retry_wait_seconds=retry_wait_seconds,
+        expected_batch_id=expected_batch_id,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-id", required=True, help="Approved Transformation run ID (TRN_...)")
+    parser.add_argument("--run-id", default=None, help="Approved Transformation run ID (TRN_...); defaults to latest approved handover")
+    parser.add_argument("--batch-id", default=None, help="Approved Transformation batch ID (BATCH_...)")
     parser.add_argument("--database", type=Path, default=DEFAULT_TARGET_DB,
                         help="SQLite reporting database path")
     parser.add_argument("--approve-warnings", action="store_true",
@@ -721,15 +947,28 @@ def main() -> int:
     args = parser.parse_args()
     if args.retries < 0 or args.retry_wait < 0:
         parser.error("Retry settings must be nonnegative")
-    meta = run_loading_pipeline(
-        args.run_id, args.database, approve_warnings=args.approve_warnings,
+    try:
+        if args.run_id:
+            run_id = args.run_id
+        elif args.batch_id:
+            run_id = find_approved_run_id_by_batch_id(args.batch_id)
+        else:
+            run_id = find_latest_approved_run_id()
+    except LoadError as exc:
+        print(json.dumps({"status": "FAILED", "error": str(exc)}, indent=2))
+        return 1
+    meta = loading_flow(
+        run_id, args.database, approve_warnings=args.approve_warnings,
         reviewer=args.reviewer, remarks=args.remarks,
         retries=args.retries, retry_wait_seconds=args.retry_wait,
+        expected_batch_id=args.batch_id,
     )
     print(json.dumps({
         "load_run_id": meta["run_id"], "transformation_run_id": meta["transformation_run_id"],
-        "batch_id": meta["batch_id"], "status": meta["status"],
-        "decision": meta["acceptance_decision"], "action": meta["pipeline_action"],
+        "batch_id": meta["batch_id"], "handover_manifest": meta["handover_manifest"],
+        "excluded_records": meta["excluded_records_count"],
+        "status": meta["status"], "decision": meta["acceptance_decision"],
+        "action": meta["pipeline_action"],
         "received": meta["records_received"], "inserted": meta["records_inserted"],
         "updated": meta["records_updated"], "rejected": meta["records_rejected"],
         "error": meta["error_message"],

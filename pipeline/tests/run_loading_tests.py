@@ -27,6 +27,7 @@ LOG_FILE = PROJECT_ROOT / "data" / "logs" / "loading_test_verification_logs.json
 if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 from test_loading import TestLoadingSuite  # noqa: E402
+from test_loading_unit_suite import TestLoadingUnitSuite  # noqa: E402
 
 CASES = {
     1: "Successful Data Preparation for Loading",
@@ -74,14 +75,22 @@ class VerificationResult(unittest.TestResult):
         self._append(test, "SKIPPED", reason)
 
 
-def run_case(number: int) -> dict:
-    methods = [
+def run_case(number: int, unit_only: bool = False) -> dict:
+    unit_methods = [
+        name for name in unittest.defaultTestLoader.getTestCaseNames(TestLoadingUnitSuite)
+        if re.match(rf"^test_case_{number}_", name)
+    ]
+    integration_methods = [] if unit_only else [
         name for name in unittest.defaultTestLoader.getTestCaseNames(TestLoadingSuite)
         if re.match(rf"^test_tc{number}_", name)
     ]
-    if not methods:
-        raise RuntimeError(f"Test case {number} has no methods in test_loading.py")
-    suite = unittest.TestSuite(TestLoadingSuite(name) for name in methods)
+    tests = (
+        [TestLoadingUnitSuite(name) for name in unit_methods]
+        + [TestLoadingSuite(name) for name in integration_methods]
+    )
+    if not tests:
+        raise RuntimeError(f"Test case {number} has no methods in loading test suites")
+    suite = unittest.TestSuite(tests)
     result = VerificationResult()
     print(f"\n{'=' * 76}\nCASE {number}: {CASES[number]}\n{'=' * 76}", flush=True)
     suite.run(result)
@@ -93,13 +102,13 @@ def run_case(number: int) -> dict:
         print(f"  [{check['status']}] {check['check_name']}", flush=True)
         if check["status"] != "PASSED":
             print(f"      {check['details'][:500]}", flush=True)
-    overall = "PASSED" if result.wasSuccessful() and skipped == 0 and len(result.checks) == len(methods) else "FAILED"
+    overall = "PASSED" if result.wasSuccessful() and skipped == 0 and len(result.checks) == len(tests) else "FAILED"
     print(f"  Result: {overall} | Passed: {passed} | Failed: {failed} | Skipped: {skipped}", flush=True)
     return {
         "case_number": number,
         "title": CASES[number],
         "overall_status": overall,
-        "checks_total": len(methods),
+        "checks_total": len(tests),
         "checks_passed": passed,
         "checks_failed": failed,
         "checks_skipped": skipped,
@@ -108,15 +117,17 @@ def run_case(number: int) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify EduLITE Lab 5 Loading in isolated temporary SQLite databases")
+    parser = argparse.ArgumentParser(description="Verify EduLITE Stage 3 Loading test suite")
     parser.add_argument("--case", type=int, choices=sorted(CASES), help="Run only test case 1–8")
+    parser.add_argument("--unit-only", action="store_true", help="Run only the 8 strictly mocked unit tests (zero DB files)")
     parser.add_argument("--log-file", type=Path, default=LOG_FILE, help="Where to append verification JSONL")
     args = parser.parse_args()
 
     selected = [args.case] if args.case else list(CASES)
     print("EduLITE STAGE 3 — LOADING TEST VERIFICATION")
-    print(f"Test groups: {len(selected)} | Target: temporary SQLite databases only")
-    reports = [run_case(number) for number in selected]
+    mode = "Mocked unit tests only (zero DB writes)" if args.unit_only else "Mocked unit tests + isolated temporary SQLite handover tests"
+    print(f"Test groups: {len(selected)} | Mode: {mode}")
+    reports = [run_case(number, unit_only=args.unit_only) for number in selected]
     cases_passed = sum(report["overall_status"] == "PASSED" for report in reports)
     status = "SUCCESS" if cases_passed == len(reports) else "FAILED"
     summary = {

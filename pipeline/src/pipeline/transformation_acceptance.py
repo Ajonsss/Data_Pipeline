@@ -1,11 +1,28 @@
 
 import json
 import logging
+import os
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
-from prefect import flow, task
+
+def _fallback_decorator(*d_args, **d_kwargs):
+    def wrap(func):
+        func.fn = func
+        return func
+    if len(d_args) == 1 and callable(d_args[0]) and not d_kwargs:
+        return wrap(d_args[0])
+    return wrap
+
+
+if os.getenv("EDULITE_DISABLE_PREFECT", "").lower() in ("1", "true", "yes"):
+    flow = task = _fallback_decorator
+else:
+    try:
+        from prefect import flow, task
+    except ImportError:
+        flow = task = _fallback_decorator
 
 
 # ============================================================
@@ -641,6 +658,23 @@ def evaluate_acceptance(summary, output_checks, separate_validation):
 # Batch Output Preservation
 # ============================================================
 
+def format_manifest_path(file_path):
+    """Store paths relative to PIPELINE_DIR when possible for portability."""
+    resolved = Path(file_path).resolve()
+    try:
+        return resolved.relative_to(PIPELINE_DIR.resolve()).as_posix()
+    except ValueError:
+        return str(resolved)
+
+
+def resolve_manifest_path(raw_path):
+    """Resolve either a portable project-relative path or a legacy absolute path."""
+    path = Path(raw_path)
+    if not path.is_absolute():
+        return (PIPELINE_DIR / path).resolve()
+    return path.resolve()
+
+
 def copy_outputs_to_directory(run_id, destination_root):
     """
     Copy available transformed files into a batch-specific
@@ -665,7 +699,7 @@ def copy_outputs_to_directory(run_id, destination_root):
 
             copied_files.append({
                 "filename": file_name,
-                "path": str(destination),
+                "path": format_manifest_path(destination),
             })
 
     return copied_files
@@ -687,7 +721,7 @@ def copy_manifest_outputs(manifest, destination_root, run_id):
 
     for output in manifest.get("output_files", []):
 
-        source = Path(output["path"])
+        source = resolve_manifest_path(output["path"])
 
         if not source.is_file():
             raise FileNotFoundError(
@@ -700,7 +734,7 @@ def copy_manifest_outputs(manifest, destination_root, run_id):
 
         copied_files.append({
             "filename": source.name,
-            "path": str(destination),
+            "path": format_manifest_path(destination),
         })
 
     return copied_files
@@ -1062,7 +1096,7 @@ def verify_load_eligibility(run_id):
 
     for output in output_files:
 
-        output_path = Path(output["path"])
+        output_path = resolve_manifest_path(output["path"])
 
         if not output_path.is_file():
 

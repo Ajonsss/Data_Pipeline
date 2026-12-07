@@ -12,13 +12,32 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from bson import json_util
-from prefect import flow
-from prefect.states import Failed
+
+def _fallback_decorator(*d_args, **d_kwargs):
+    def wrap(func):
+        func.fn = func
+        return func
+    if len(d_args) == 1 and callable(d_args[0]) and not d_kwargs:
+        return wrap(d_args[0])
+    return wrap
+
+
+if os.getenv("EDULITE_DISABLE_PREFECT", "").lower() in ("1", "true", "yes"):
+    flow = _fallback_decorator
+    Failed = None
+else:
+    try:
+        from prefect import flow
+        from prefect.states import Failed
+    except ImportError:
+        flow = _fallback_decorator
+        Failed = None
 
 PIPELINE_DIR = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = PIPELINE_DIR / "data" / "raw"
 LOG_FILE = PIPELINE_DIR / "data" / "logs" / "extraction_logs.jsonl"
 HANDOVER_DIR = PIPELINE_DIR / "data" / "handover" / "extraction"
+QUARANTINE_DIR = PIPELINE_DIR / "data" / "quarantine" / "extraction"
 
 # Preserve the field rules from your original extraction.py.
 REQUIRED_FIELDS = {
@@ -290,6 +309,59 @@ def create_validated_handover(run_id, collection_logs, total_flagged, rejection_
             shutil.rmtree(staging_dir)
 
 
+def create_failed_extraction_quarantine(
+    run_id, collection_logs, total_flagged, rejection_rate_percent, error_message
+):
+    """Preserve a failed extraction batch in data/quarantine/extraction/<run_id>/.
+
+    Keeps failed extractions strictly separated from validated handovers
+    (data/handover/extraction/) so downstream stages remain blocked.
+    """
+    QUARANTINE_DIR.mkdir(parents=True, exist_ok=True)
+    final_dir = QUARANTINE_DIR / run_id
+    if final_dir.exists():
+        raise FileExistsError(f"Quarantine folder already exists: {final_dir}")
+
+    staging_dir = Path(tempfile.mkdtemp(prefix=f".{run_id}_", dir=QUARANTINE_DIR))
+    try:
+        files = {}
+        for entry in collection_logs:
+            name = entry["table_or_file_name"]
+            source = OUTPUT_DIR / f"{name}.json"
+            copied = False
+            if source.is_file():
+                target = staging_dir / f"{name}.json"
+                shutil.copy2(source, target)
+                copied = True
+            files[name] = {
+                "filename": f"{name}.json",
+                "copied_to_quarantine": copied,
+                "extraction_status": entry.get("extraction_status"),
+                "records_read": entry.get("records_read", 0),
+                "records_rejected": entry.get("records_rejected", 0),
+                "error_message": entry.get("error_message"),
+            }
+
+        manifest = {
+            "pipeline_run_id": run_id,
+            "extraction_status": "FAILED",
+            "quarantined_at": timestamp(),
+            "rejection_rate_percent": rejection_rate_percent,
+            "invalid_raw_records": total_flagged,
+            "error_message": error_message,
+            "files": files,
+        }
+        (staging_dir / "failed_extraction_manifest.json").write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(staging_dir, final_dir)
+        return final_dir
+    finally:
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir)
+
+
 def validate_local_json():
     """Validate each raw JSON file using its collection-specific threshold.
 
@@ -392,6 +464,7 @@ def validate_local_json():
 
         handover_path = None
         handover_error = None
+        quarantine_path = None
         if all_collections_passed:
             try:
                 handover_path = create_validated_handover(
@@ -417,6 +490,15 @@ def validate_local_json():
                 "assessmentScores allows at most 0.3%. Handover is blocked."
             )
 
+        if not successful:
+            try:
+                quarantine_path = create_failed_extraction_quarantine(
+                    run_id, collection_logs, total_flagged, batch_rate, error_message
+                )
+                print(f"Failed raw-data quarantined: {quarantine_path}")
+            except OSError as q_error:
+                print(f"Warning: could not quarantine failed extraction: {q_error}")
+
         summary = {
             "pipeline_run_id": run_id,
             "table_or_file_name": "PIPELINE_SUMMARY",
@@ -436,6 +518,7 @@ def validate_local_json():
                 "all_collections_completed": len(collection_logs) == len(COLLECTIONS),
                 "all_collection_checks_passed": all_collections_passed,
                 "handover_created": handover_path is not None,
+                "quarantine_created": quarantine_path is not None,
                 "rejection_rate_percent": batch_rate,
                 "collection_rejection_thresholds_percent": COLLECTION_THRESHOLDS_PERCENT,
                 "invalid_raw_records": total_flagged,
@@ -443,6 +526,11 @@ def validate_local_json():
             "handover_directory": str(handover_path) if handover_path else None,
             "handover_manifest": (
                 str(handover_path / "handover_manifest.json") if handover_path else None
+            ),
+            "quarantine_directory": str(quarantine_path) if quarantine_path else None,
+            "quarantine_manifest": (
+                str(quarantine_path / "failed_extraction_manifest.json")
+                if quarantine_path else None
             ),
             "warning_message": (
                 f"{total_flagged} invalid assessment score record(s) are "

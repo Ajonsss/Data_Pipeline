@@ -455,6 +455,68 @@ class TestLoadingSuite(unittest.TestCase):
         self.assertEqual(result["status"], "SUCCESS", result)
         self.assertEqual(self.query("SELECT COUNT(*) FROM fact_term_grades"), [(1,)])
 
+    def test_tc8_find_latest_and_by_batch_id_handover(self):
+        """Auto-discover latest APPROVED handover and resolve by batch_id with mismatch check."""
+        self.write_manifest(run_id="TRN_TEST1", batch_id="BATCH_TEST1")
+        manifest1 = self.root / "data" / "handover" / "approved" / "TRN_TEST1.json"
+        m1 = json.loads(manifest1.read_text(encoding="utf-8"))
+        m1["decision_timestamp"] = "2026-12-06T10:00:00+00:00"
+        manifest1.write_text(json.dumps(m1, indent=2), encoding="utf-8")
+
+        self.write_manifest(run_id="TRN_TEST2", batch_id="BATCH_TEST2")
+        manifest2 = self.root / "data" / "handover" / "approved" / "TRN_TEST2.json"
+        m2 = json.loads(manifest2.read_text(encoding="utf-8"))
+        m2["decision_timestamp"] = "2026-12-06T12:00:00+00:00"
+        manifest2.write_text(json.dumps(m2, indent=2), encoding="utf-8")
+
+        self.assertEqual(self.loader.find_latest_approved_run_id(), "TRN_TEST2")
+        self.assertEqual(self.loader.find_approved_run_id_by_batch_id("BATCH_TEST1"), "TRN_TEST1")
+        with self.assertRaises(self.loader.LoadError):
+            self.loader.find_approved_run_id_by_batch_id("BATCH_DOES_NOT_EXIST")
+
+        mismatch = self.loader.run_loading_pipeline("TRN_TEST1", self.database, expected_batch_id="BATCH_TEST2")
+        self.assertEqual(mismatch["status"], "FAILED")
+        self.assertIn("batch_id mismatch", mismatch["error_message"])
+
+    def test_tc8_portable_relative_handover_paths(self):
+        """Portable project-relative handover paths resolve safely and load."""
+        self.write_manifest(run_id="TRN_TEST1", batch_id="BATCH_TEST1")
+        manifest_path = self.root / "data" / "handover" / "approved" / "TRN_TEST1.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for entry in manifest["output_files"]:
+            entry["path"] = f"data/handover/approved/TRN_TEST1/outputs/{entry['filename']}"
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+        import transformation_acceptance as ta
+        with unittest.mock.patch.object(self.loader, "PROJECT_ROOT", self.root), \
+             unittest.mock.patch.object(ta, "PIPELINE_DIR", self.root):
+            result = self.loader.run_loading_pipeline("TRN_TEST1", self.database, expected_batch_id="BATCH_TEST1")
+        self.assertEqual(result["status"], "SUCCESS", result)
+        self.assertEqual(result["batch_id"], "BATCH_TEST1")
+        self.assertEqual(result["excluded_records_count"], 0)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM fact_term_grades"), [(1,)])
+
+    def test_tc8_unsafe_relative_traversal_blocked(self):
+        """Relative path traversal outside approved/<run_id>/outputs/ is blocked."""
+        self.write_manifest(run_id="TRN_TEST1", batch_id="BATCH_TEST1")
+        outside = self.root / "data" / "transformed" / "excluded_records.json"
+        outside.parent.mkdir(parents=True, exist_ok=True)
+        outside.write_text("[]", encoding="utf-8")
+
+        manifest_path = self.root / "data" / "handover" / "approved" / "TRN_TEST1.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for entry in manifest["output_files"]:
+            if entry["filename"] == "excluded_records.json":
+                entry["path"] = "data/transformed/excluded_records.json"
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+        import transformation_acceptance as ta
+        with unittest.mock.patch.object(self.loader, "PROJECT_ROOT", self.root), \
+             unittest.mock.patch.object(ta, "PIPELINE_DIR", self.root):
+            result = self.loader.run_loading_pipeline("TRN_TEST1", self.database)
+        self.assertEqual(result["status"], "FAILED")
+        self.assertIn("Unsafe or unexpected approved handover path", result["error_message"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

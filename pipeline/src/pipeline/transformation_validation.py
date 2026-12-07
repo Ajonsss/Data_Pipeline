@@ -1,12 +1,30 @@
 
 import json
+import os
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import math
 from pathlib import Path
 
 from bson import json_util
-from prefect import flow, task
+
+
+def _fallback_decorator(*d_args, **d_kwargs):
+    def wrap(func):
+        func.fn = func
+        return func
+    if len(d_args) == 1 and callable(d_args[0]) and not d_kwargs:
+        return wrap(d_args[0])
+    return wrap
+
+
+if os.getenv("EDULITE_DISABLE_PREFECT", "").lower() in ("1", "true", "yes"):
+    flow = task = _fallback_decorator
+else:
+    try:
+        from prefect import flow, task
+    except ImportError:
+        flow = task = _fallback_decorator
 
 
 # --------------------------------------------------

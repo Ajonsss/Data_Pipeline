@@ -1,22 +1,3 @@
-"""EduLITE: run Extraction -> verified handover -> all Transformation stages.
-
-Run from your pipeline project root:
-    uv run python src/pipeline/run_full_etl_pipeline.py
-
-Optional MongoDB fetch before Extraction (OVERWRITES data/raw/*.json):
-    uv run python src/pipeline/run_full_etl_pipeline.py --fetch
-
-Optional Prefect-tracked Extraction (requires configured Prefect API):
-    uv run python src/pipeline/run_full_etl_pipeline.py --prefect-extraction
-
-Default Extraction uses --local. Transformation and Transformation Validation
-may still require your Prefect server if PREFECT_API_URL is configured.
-
-This runner requires the handover-enabled versions of extraction.py,
-extraction_handover.py, transformation_input.py, data_profiling.py, and
- data_cleaning.py. It never reads data/raw/ during Transformation.
-"""
-
 import argparse
 import json
 import subprocess
@@ -93,14 +74,14 @@ def run_script(name, filename, *arguments):
     print(f"COMPLETED: {name}", flush=True)
 
 
-def check_required_files(fetch):
+def check_required_files(load=False):
     required = [
         "extraction.py",
         "extraction_handover.py",
         *(filename for _, filename, _ in STAGES),
     ]
-    if fetch:
-        required.append("get_data.py")
+    if load:
+        required.append("loading.py")
     missing = [name for name in required if not (SCRIPTS_DIR / name).is_file()]
     if missing:
         raise PipelineError(
@@ -188,23 +169,26 @@ def check_latest_stage_log(label, log_name, start_offset, extraction_run_id, tra
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--fetch", action="store_true",
-        help="Run get_data.py first; WARNING: overwrites your data/raw/ JSON files.",
-    )
-    parser.add_argument(
         "--prefect-extraction", action="store_true",
         help="Track Extraction as a Prefect flow instead of running extraction.py --local.",
     )
+    parser.add_argument(
+        "--load", action="store_true",
+        help="After Transformation Acceptance APPROVED, load the approved batch to SQLite.",
+    )
+    parser.add_argument(
+        "--target-db", default=None,
+        help="Optional SQLite target path; only used with --load.",
+    )
     args = parser.parse_args()
+    if args.target_db and not args.load:
+        parser.error("--target-db requires --load")
 
     try:
-        check_required_files(args.fetch)
-        announce("EduLITE ETL: EXTRACTION -> VERIFIED HANDOVER -> TRANSFORMATION")
+        check_required_files(args.load)
+        announce("EduLITE ETL: EXTRACTION -> VERIFIED HANDOVER -> TRANSFORMATION" + (" -> LOADING" if args.load else ""))
         print(f"Project root: {PROJECT_ROOT}", flush=True)
         print("Transformation source: verified Extraction handover (NOT data/raw/)", flush=True)
-
-        if args.fetch:
-            run_script("MongoDB Data Fetch (overwrites data/raw/)", "get_data.py")
 
         extraction_log_start = file_offset(EXTRACTION_LOG)
         run_script(
@@ -254,7 +238,27 @@ def main():
         print(f"Pipeline action:   {action}")
 
         if decision == "APPROVED" and action == "PROCEED_TO_LOAD":
-            print("SUCCESS: Accepted batch is eligible for Load verification.")
+            if args.load:
+                loading_log = LOG_DIR / "loading_logs.jsonl"
+                load_offset = file_offset(loading_log)
+                load_arguments = ["--run-id", transformation["run_id"]]
+                if args.target_db:
+                    load_arguments.extend(["--database", args.target_db])
+                run_script("Stage 3 Loading (Approved Handover)", "loading.py", *load_arguments)
+                load_entries = newly_appended_records(loading_log, load_offset)
+                loaded = load_entries[-1]
+                if (loaded.get("transformation_run_id") != transformation["run_id"]
+                        or loaded.get("batch_id") != transformation["batch_id"]):
+                    raise PipelineError("Loading report does not match the approved Transformation batch.")
+                if loaded.get("status") in ("SUCCESS", "SKIPPED"):
+                    print(f"LOAD COMPLETE: {loaded['status']}; "
+                          f"inserted={loaded['records_inserted']}, updated={loaded['records_updated']}")
+                    return 0
+                if loaded.get("status") == "MANUAL_REVIEW":
+                    print("LOAD HELD: Non-critical Load warnings require reviewer approval; no rows were written.")
+                    return 0
+                raise PipelineError(f"Loading reported {loaded.get('status')}.")
+            print("SUCCESS: Accepted batch is eligible for Load verification (use --load to load).")
             return 0
         if decision == "MANUAL_REVIEW" and action == "HOLD_BATCH":
             print("COMPLETED WITH HOLD: Batch needs manual review; do NOT load.")

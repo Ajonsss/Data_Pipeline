@@ -51,6 +51,11 @@ RETENTION_FILES = [
     # Transformation acceptance and handover decision logs
     LOG_DIR / "transformation_acceptance_logs.jsonl",
 
+    # Loading operational, rejected-record, and reporting notification logs
+    LOG_DIR / "loading_logs.jsonl",
+    LOG_DIR / "loading_rejected_records.jsonl",
+    LOG_DIR / "loading_notifications.jsonl",
+
     # Temporary file used to test retention behavior
     LOG_DIR / "retention_test.jsonl",
 ]

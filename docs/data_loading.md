@@ -205,6 +205,128 @@ The following checks will be performed before writing new fact data. **Critical*
 | Storage capacity | Target filesystem | Reduce risk of disk-full loading. | Free bytes are at least `1 MiB + (4 × approved source bytes)` according to the loader's estimate. | Critical |
 | Duplicate-batch check | `load_batches.batch_id` | Prevent double insertion. | A prior successful identical batch is skipped; conflicting reuse of its batch ID by another Transformation run is rejected. | Critical / controlled skip |
 
+## 5. Post-Load Validation and Reconciliation
+
+Post-load checks will be performed **inside the transaction, before commit**. They will verify reporting data against the approved term-grade input without repeating Cleaning or grading calculations.
+
+| Check name | Target | Purpose | Validation criteria | Severity |
+|---|---|---|---|---|
+| Batch record count | `fact_term_grades` | Detect lost or extra rows for the batch. | Current rows tagged with the loaded batch ID equal received term-result count. | Critical |
+| Load record reconciliation | Load counters | Confirm every received row has a recorded outcome. | `received = inserted + updated + rejected`; the sum uses Load-stage counters, not earlier Transformation exclusions. | Critical |
+| Current snapshot count | `fact_term_grades.is_current` | Prevent stale facts appearing as current. | Total `is_current=1` fact rows equal the approved snapshot size. | Critical |
+| Primary key uniqueness | `(student_id, subject_id, term)` | Prevent duplicate student grades. | Every expected key occurs exactly once in current batch results. | Critical |
+| Foreign key integrity | Fact/dimension relationships | Prevent orphan records. | `PRAGMA foreign_key_check` returns no violations. | Critical |
+| Required column completeness | Term-grade fact | Ensure identifying and grade-level fields exist. | No nulls in required student, subject, section, and grade-level columns; enforced term and batch constraints remain satisfied. | Critical |
+| Exact field comparison | Every mapped target fact column | Ensure Loading has not modified calculated values. | Target values match the approved input for every target field; numeric comparisons use a narrow floating-point tolerance. | Critical |
+| Initial grade aggregate | `initial_grade` | Detect aggregate value changes. | Sum of non-null source initial grades equals sum of matching target initial grades after rounding to six decimal places. | Critical |
+| Official term grade aggregate | `term_grade` | Detect loss or inflation of official grades. | Sum of non-null approved term grades equals sum loaded for the batch. | Critical |
+| Write/constraint errors | Whole transaction | Prevent partial publication. | No unhandled SQL or reconciliation error remains; otherwise roll back and mark the attempt `FAILED`. | Critical |
+
+### 5.1 Record Reconciliation Rules
+
+For each approved batch, Loading will reconcile the accepted Transformation input with the database writes using the following rule:
+
+`records_received = records_inserted + records_updated + records_rejected`
+
+For the Lab 5 reporting requirement, **records loaded** means the sum of newly inserted and updated fact records; therefore the equivalent relationship is:
+
+`records_received = records_loaded + records_rejected`
+
+Records excluded or rejected during earlier ETL stages will not be counted as Load-stage rejections because they are not part of the accepted Load input. In a successful, unrejected batch, each received term-grade record must correspond to exactly one inserted or updated result. Any unexplained difference will be treated as a critical reconciliation failure, and the entire transaction will be rolled back.
+
+Additional reconciliation will confirm the number of current fact records, the uniqueness of their keys, and the equality of source and target grade values and aggregates. Numerical totals will be checked using the defined precision rules, not recalculated grades.
+
+## 6. Load Metadata and Log Specification
+
+### 6.1 Metadata Fields
+
+The Load Stage will record structured metadata for each attempted batch. These fields will support monitoring, traceability, audit, recovery, and downstream notification.
+
+| Field | Purpose | Example or format |
+|---|---|---|
+| `run_id` | Unique Loading execution ID. | `LOAD_YYYYMMDD_HHMMSS_<unique_suffix>` |
+| `transformation_run_id` | Link to the exact approved Transformation run. | `TRN_YYYYMMDD_HHMMSS_<unique_suffix>` |
+| `parent_extraction_run_id` | Link back to the Extraction handover. | `EXT_...` from approved manifest |
+| `batch_id` | Logical batch identity and duplicate-load key. | `BATCH_<unique_id>` |
+| `batch_window` | Source coverage period or batch scope. | Copied from approved manifest; format depends on upstream metadata. |
+| `table_name` | Primary fact table being loaded. | `fact_term_grades` |
+| `load_type` | Write behavior. | `INCREMENTAL_UPSERT_SCD1` |
+| `target_database` | SQLite database path. | `data/warehouse/edulite_analytics.sqlite` |
+| `start_time`, `end_time` | Start and end timestamps. | UTC ISO 8601 timestamps |
+| `duration_seconds` | Measured duration of the Loading attempt. | Non-negative seconds (three-decimal rounding). |
+| `status` | Execution result. | `SUCCESS`, `SKIPPED`, `MANUAL_REVIEW`, `FAILED` |
+| `acceptance_decision` | Load-stage acceptance decision. | `APPROVED`, `MANUAL_REVIEW`, `REJECTED` |
+| `pipeline_action` | Next step for the batch. | `PUBLISH_BATCH`, `HOLD_BATCH`, `STOP_AND_ROLLBACK`, `ALREADY_LOADED_NO_CHANGE` |
+| `records_received` | Incoming transformed term-grade records. | Non-negative integer (from approved input) |
+| `records_inserted` | New fact rows inserted. | Non-negative integer (from approved input) |
+| `records_updated` | Existing fact keys updated. | Non-negative integer (zero if no update is needed) |
+| `records_rejected` | Received rows not written due to batch rejection. | Non-negative integer; expected zero for an approved batch. |
+| `per_table_counts` | Numbers of distinct dimensions and fact records processed. | JSON object keyed by table name. |
+| `validation_results.pre_load` | Input, lineage, warning and readiness results. | `PASS` or warning details in an object. |
+| `validation_results.post_load` | Database reconciliation results. | Object with `status: PASS` or `NOT_RUN`. |
+| `retry_attempts` | Number of attempted SQLite lock retries. | Non-negative integer. |
+| `rolled_back` | Whether a transaction rollback was performed. | `true` / `false` |
+| `source_file_sha256` | Digest of approved output content for traceability. | SHA-256 hexadecimal per source filename. |
+| `reviewer`, `remarks` | Human review accountability where an override is used. | Reviewer name / stated justification. |
+| `error_code`, `error_message` | Failure type and explanation. | Error identifier / description; `null` when not applicable. |
+| `code_version` | Version of `loading.py`. | Semantic version string (for example, `1.0.0`) |
+
+The SQLite `load_batches` table will retain a subset of these fields for successfully committed batches (using `load_run_id` for the Loading execution identifier). Failed attempts and review holds will remain visible in the operational logs without being recorded as successful database loads.
+
+### 6.2 Log Files and Usage
+
+| Log file / table | Purpose |
+|---|---|
+| `data/logs/loading_logs.jsonl` | Per-attempt status, counts, lineage, pre/post validation, elapsed time, retry and rollback information, and error details. |
+| `data/logs/loading_rejected_records.jsonl` | Index, identifying key, and reasons for individual invalid records detected during pre-load checks; no full rejected student record is copied. |
+| `data/logs/loading_notifications.jsonl` | Event entries for successful, skipped, held, or failed loads, with intended recipient roles. |
+| `load_batches` in SQLite | Durable audit of successful batch IDs, source run IDs, counts, validations, and reviewer details. |
+
+Operational logs will help maintainers investigate failed or held batches and identify the relevant approval decisions. The SQLite audit table will support duplicate-load prevention and recovery. Notification events may be consumed by a monitoring system; sending email, chat, or push alerts will require a separate notification service.
+
+### 6.3 Monitoring, Audit, and Recovery Use
+
+Each Loading attempt should be traceable from the original Extraction run through the approved Transformation run and final batch ID. Monitoring will use status, timestamps, duration, validation summaries, and record counters to identify failures, holds, and abnormal loading times. Audit reviews will use the recorded approval decision, reviewer, remarks, source file digests, and target batch metadata.
+
+For recovery, the Loading history will identify the last successfully committed batch and the precise approved snapshot needed for a safe rerun. A failed attempt must not be presented as a completed reporting batch.
+
+## 7. Log Retention, Rejected Data, and Access
+
+### 7.1 Retention Period and Storage
+
+The proposed retention policy for Loading operational logs and rejected-record logs is **90 days**. This period is intended to provide time for troubleshooting, batch comparison, audit review, and recovery while limiting unnecessary accumulation of operational files.
+
+| Material | Location | Retention rule |
+|---|---|---|
+| Loading execution logs | `data/logs/loading_logs.jsonl` | Included in 90-day operational-file retention. |
+| Loading rejected-record logs | `data/logs/loading_rejected_records.jsonl` | Included in 90-day operational-file retention. |
+| Loading notification/event logs | `data/logs/loading_notifications.jsonl` | Included in 90-day operational-file retention. |
+| Archives of expired logs | `data/archive/` | Created as verified ZIP archives before deleting an eligible original file. |
+| Successful Load audit table | SQLite `load_batches` | **Not** deleted by the operational-log retention script; a separate database-retention policy is required. |
+| Approved Transformation snapshot | `data/handover/approved/` | Excluded from automated log deletion; separately governed as approved batch evidence. |
+| Reporting database | `data/warehouse/*.sqlite` | Excluded from operational-log deletion; separate backup and retention rules are needed. |
+
+The file-based retention rule will use **last-modified time**, rather than the timestamp of each JSONL entry. Frequently updated logs may therefore remain longer than 90 days. A separate record-level policy would be required to remove old entries from actively appended files.
+
+### 7.2 Archiving, Deletion, and Retention Holds
+
+The retention process should begin in **dry-run mode**. When retention is explicitly authorized, files older than the retention period will be archived in a verified ZIP before the original is deleted. A retention hold (`data/retention_hold.txt`) will suspend archiving and deletion when records are required for investigation, auditing, or recovery.
+
+The **ETL Developer / Pipeline Maintainer** will review retention candidates and authorize deletion. Operating-system access rules must restrict who may read, write, archive, and delete the files; the retention process itself does not provide identity management.
+
+### 7.3 Access Permissions and Backup
+
+| Role | Planned permission policy | Enforcement requirement |
+|---|---|---|
+| ETL Developer / Data Engineer | Read approved handover; write reporting database and execution logs; perform documented manual reviews. | Filesystem permissions and recorded reviewer details; independent identity verification is required. |
+| Reporting / Dashboard Maintainer | Read published reporting data and completion notices. | Read-only access must be configured in the host environment. |
+| Pipeline Administrator | Manage backups, archive access, and authorized deletion. | Host filesystem permissions and documented administrator procedures. |
+
+**Backup before major loads:** The proposed policy is to back up the SQLite database before the first production load and before major schema upgrades, verify restoration periodically, and preserve approved Transformation handovers for recovery. Automated backup is a separate planned operational control.
+
+Operational logs and rejected-record references must remain available until the retention period expires and any active troubleshooting, auditing, or recovery hold has ended. Sensitive student data should only be accessible to authorized staff; logs favor identifying keys and error reasons rather than entire rejected records.
+
+
 Each pre-load check will contribute to a `PASS`, `WARNING`, or `FAILED` result. Warnings alone will not authorize publication; approval requires an identified reviewer and written remarks. A critical failure cannot be approved by exception.
 
 

@@ -329,6 +329,71 @@ Operational logs and rejected-record references must remain available until the 
 
 Each pre-load check will contribute to a `PASS`, `WARNING`, or `FAILED` result. Warnings alone will not authorize publication; approval requires an identified reviewer and written remarks. A critical failure cannot be approved by exception.
 
+## 8. Load Acceptance, Rollback, and Completion Rules
+
+### 8.1 Acceptance Decision Rules
+
+| Validation condition | Acceptance criteria | Decision | Pipeline action | Automatic / manual | Responsible role |
+|---|---|---|---|---|---|
+| Approved Transformation handover; no critical failures; no unreviewed warnings; post-load checks pass. | Approved source and exact reconciliation; committed transaction. | `APPROVED` / `SUCCESS` | `PUBLISH_BATCH` | Automatic | Loading application / ETL Developer oversight |
+| Approved handover and valid records, but at least one non-critical grade or name warning. | Critical checks pass, reviewer authorization not yet supplied. | `MANUAL_REVIEW` | `HOLD_BATCH`; no rows written. | Manual review required | ETL Developer / Data Engineer |
+| Warnings reviewed with nonempty reviewer and remarks; no critical failure; post-load checks pass. | Explicit `--approve-warnings` decision with reasons. | `APPROVED` / `SUCCESS` | `PUBLISH_BATCH` | Manual approval followed by automatic loading checks | Authorized ETL reviewer |
+| Missing/unapproved handover; bad record, count, schema, reference, or reconciliation. | One or more critical checks fail. | `REJECTED` / `FAILED` | `STOP_AND_ROLLBACK`; no committed data from the failed attempt. | Automatic rejection | ETL Developer / Pipeline Maintainer investigates |
+| Same batch was previously loaded successfully from the same Transformation run. | Matching successful `batch_id` audit entry exists. | `APPROVED` / `SKIPPED` | `ALREADY_LOADED_NO_CHANGE` | Automatic | Loading application |
+
+**Manual review must not override any critical validation failure.** The responsible reviewer must inspect missing official grades and descriptive-field warnings before publication, record a justification, and comply with the organization's approval and identity-verification procedures.
+
+### 8.2 Failure, Retry, and Rollback Policy
+
+- **Whole-batch atomicity:** Dimensions, term facts, and successful-batch metadata are committed together. A critical database or post-load error triggers rollback.
+- **Automatic retries:** Only SQLite lock/busy errors qualify for the built-in retry loop; default **2 retries** with a **2-second** delay. Connection errors, invalid data, and schema mismatches require diagnosis rather than blind retries.
+- **Handling rejected batches:** Loading returns `FAILED`, records error details, and emits a failure event addressed to the ETL Developer / Pipeline Maintainer role in the event log. When the batch is rejected as a whole, its received rows are counted as not loaded; individual invalid-record reasons are separately logged when available.
+- **Handling review holds:** Loading returns `MANUAL_REVIEW` and commits **zero** new records. After warnings are reviewed, the approved Transformation run can be loaded directly with reviewer and remarks.
+- **Notifications:** Recipient roles and messages will be recorded in `loading_notifications.jsonl`. Automatic delivery by email, dashboard, or external messaging is a proposed integration outside the Load Stage.
+
+### 8.3 Completion and Downstream Handover
+
+A completed batch will be made available for reporting only after a `SUCCESS` decision and successful database commit. Reports should filter `fact_term_grades.is_current=1` and join the fact table to `dim_students`, `dim_sections`, and `dim_subjects` when additional context is needed. The completion record will include the batch ID, Transformation run ID, final status, inserted/updated/rejected counts, validation summaries, and duration.
 
 
+
+### 8.4 Verification and Rerun Procedure
+
+The verification and rerun procedure will follow these steps:
+
+1. Confirm that the selected Transformation handover is approved and that its run ID, batch ID, and output files are consistent.
+2. Perform the pre-load checks and record any non-critical warnings before attempting database writes.
+3. Load the approved snapshot within one transaction, then reconcile the written data and record the final decision.
+4. If the batch requires manual review, hold publication until an authorized reviewer records a decision and justification.
+5. If a critical check fails, investigate the error, preserve the failure logs, and retry the same approved snapshot only after the issue is corrected.
+6. If a successful batch is submitted again, verify that no duplicate records are created and the result is recorded as `SKIPPED`.
+
+The proposed verification plan will test successful loads, approved and unapproved handovers, required-field and schema failures, duplicate batches, changed records, rollback behavior, and source-to-target reconciliation. The details of an individual test execution are not part of this specification.
+
+## 9. Common Load Problems and Mitigation
+
+| Problem | Possible cause | Impact on loading | Mitigation / handling |
+|---|---|---|---|
+| Missing approved handover | Transformation Acceptance returned `MANUAL_REVIEW` or `REJECTED`, or its manifest is missing. | Loading cannot start; reporting batch is withheld. | Review acceptance warnings or correct the rejected batch. Use `verify_load_eligibility()` and load only a manifest with `APPROVED` / `PROCEED_TO_LOAD`. |
+| Duplicate load of an already successful batch | Operator reruns the same Transformation batch. | Potential duplicate rows or inflated analytics if not controlled. | Check `load_batches.batch_id`; return `SKIPPED` for the same successful run and use natural-key upserts for new approved batches. |
+| Conflicting batch ID | Same `batch_id` is associated with another Transformation run. | Incorrect lineage and ambiguous audit history. | Reject the conflicting reuse and resolve the upstream identifier issue. |
+| Foreign-key or missing identifier error | Student, section, or subject ID is missing, invalid, or inconsistent. | Orphan facts or failed inserts. | Validate IDs and intra-batch dimension consistency; insert dimensions first; enable SQLite foreign keys; reject and roll back on failure. |
+| Target schema mismatch | Table was edited, column type changed, or required PK/FK missing. | Load statements or reporting queries may fail or corrupt expectations. | Compare SQLite table metadata to the Load contract; stop the batch, update schema deliberately, then rerun the same approved snapshot. |
+| Database locked or busy | Another writer holds an SQLite transaction during the load. | Insertion is delayed or blocked. | Retry lock errors twice with two-second intervals by default; reduce overlapping writes or schedule Loading during a quieter period. |
+| Insufficient disk space | The SQLite target disk has too little free capacity. | Failed transaction or unavailable reporting database. | Check the loader's free-space threshold before writing; free or provision storage and rerun after confirming the issue is resolved. |
+| Partial load after an error | Database write, constraint, or post-load reconciliation fails partway through. | Dimensions and facts could become inconsistent. | Keep a single `BEGIN IMMEDIATE` transaction, validate before commit, issue `ROLLBACK` on failure, and reconcile on rerun. |
+| Input count or student–subject mismatch | Manifest refers to a wrong, incomplete, or changed Transformation snapshot. | Missing or duplicated student grade results. | Reject before insertion; verify approved file locations, record counts, JSON structure, and student–subject pair reconciliation. |
+| Missing official term grades | Transformation has incomplete or awaiting-transmutation results. | Published reports can show unavailable term grades. | Keep grade values unchanged and null where applicable; hold on a non-critical warning until the reviewer approves or the upstream problem is corrected. |
+| Unexpected changes to calculated values | Incorrect flattening or an unexpected change to the Transformation output contract. | Inaccurate dashboard grades or summaries. | Compare every mapped target value to the approved input; reject and roll back when any required value changes. |
+| Loading takes longer than planned | Large fact snapshot, constrained storage, or concurrent SQLite writes. | Reporting becomes available later than expected. | Review duration logs, indexes, batch size, and the configured schedule; tune the database and keep full-batch reconciliation enabled. |
+| No external notification received | The pipeline writes an event log but has no delivery connector. | Dashboard users may not know new results are ready. | Monitor `loading_notifications.jsonl` or add an approved downstream notification integration. |
+| Old operational log files accumulate | Retention was not executed or active log files remain recently modified. | Rising storage consumption and harder log maintenance. | Run retention dry-run first; archive and verify expired files with `--apply` when authorized; honor `retention_hold.txt`. |
+
+## Expected Output and Completion Summary
+
+The Load Stage is expected to produce an SQLite reporting database containing section, subject, and student dimensions, student-subject-term grade facts, current/inactive record indicators, and a successful-batch audit table. Each attempted batch will also generate Loading metadata, validation outcomes, and relevant error or notification events so that the process can be monitored, traced, audited, and recovered.
+
+A batch will be considered complete only when the Transformation handover is approved, all critical pre-load and post-load checks pass, the records reconcile with the approved input, and the database transaction commits successfully. Non-critical warnings will require a documented review before publication. Failed or rejected batches will not publish partial data.
+
+Automatic scheduling, independently enforced user roles, external message delivery, and automatic pre-load database backups are proposed deployment controls rather than requirements assumed to be active within Loading. No Extraction or Transformation business logic will be repeated during this stage.
 

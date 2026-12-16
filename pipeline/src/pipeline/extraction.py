@@ -11,7 +11,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from bson import json_util
+from bson import ObjectId, json_util
 
 def _fallback_decorator(*d_args, **d_kwargs):
     def wrap(func):
@@ -57,6 +57,11 @@ REQUIRED_IDENTIFIERS = {
 }
 
 COLLECTIONS = list(REQUIRED_FIELDS)
+
+
+def valid_identifier_type(value):
+    """MongoDB identifiers may be ObjectIds or nonempty strings, never dates/numbers."""
+    return isinstance(value, ObjectId) or (isinstance(value, str) and bool(value.strip()))
 
 
 def missing_value(value):
@@ -111,7 +116,7 @@ def write_log(metadata):
 
 
 def validate_records(collection_name, records):
-    """Check required fields, identifiers, duplicate IDs, and record structure."""
+    """Check required values, identifier presence/types, duplicate IDs and structure."""
     missing_field_count = 0
     missing_identifier_count = 0
     duplicate_id_count = 0
@@ -120,6 +125,8 @@ def validate_records(collection_name, records):
     missing_required_records = 0
     missing_fields_by_name = Counter()
     missing_identifiers_by_name = Counter()
+    invalid_identifier_type_count = 0
+    invalid_identifiers_by_name = Counter()
     seen_ids = set()
 
     for record in records:
@@ -142,6 +149,10 @@ def validate_records(collection_name, records):
                 missing_identifier_count += 1
                 missing_identifiers_by_name[field] += 1
                 invalid = True
+            elif not valid_identifier_type(record[field]):
+                invalid_identifier_type_count += 1
+                invalid_identifiers_by_name[field] += 1
+                invalid = True
 
         if has_missing_required:
             missing_required_records += 1
@@ -161,6 +172,9 @@ def validate_records(collection_name, records):
     return {
         "required_fields_present": missing_field_count == 0,
         "required_identifiers_present": missing_identifier_count == 0,
+        "identifier_types_valid": invalid_identifier_type_count == 0,
+        "invalid_identifier_type_count": invalid_identifier_type_count,
+        "invalid_identifier_types_by_name": dict(sorted(invalid_identifiers_by_name.items())),
         "primary_key_unique": duplicate_id_count == 0,
         "record_structure_valid": invalid_structure_count == 0,
         "missing_field_count": missing_field_count,
@@ -207,6 +221,10 @@ def extract_collection(collection_name, run_id):
         records = json_util.loads(raw_bytes.decode("utf-8"))
         if not isinstance(records, list):
             raise ValueError(f"{collection_name}.json must contain a JSON array.")
+        # Students are required for student-performance reporting; do not publish
+        # a successful handover for a source with no students to process.
+        if collection_name == "students" and not records:
+            raise ValueError("students.json source is empty; at least one student is required.")
 
         metadata["records_read"] = len(records)
         # Raw JSON files remain untouched. This reflects their source count.
@@ -450,6 +468,7 @@ def validate_local_json():
             print(
                 "  Other validation issues: "
                 f"missing identifiers={quality.get('missing_identifier_count', 0)}, "
+                f"invalid identifier types={quality.get('invalid_identifier_type_count', 0)}, "
                 f"duplicate IDs={quality.get('duplicate_id_count', 0)}, "
                 f"invalid structures={quality.get('invalid_structure_count', 0)}"
             )

@@ -1,0 +1,43 @@
+{
+  "executed_at_utc": "2026-12-16T10:24:46.826244+00:00",
+  "status": "PASSED",
+  "total_cases": 19,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "suite": "EXTRACTION",
+      "cases_expected": 5,
+      "cases_executed": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 5,
+      "failure_details": [],
+      "error_details": []
+    },
+    {
+      "suite": "TRANSFORMATION",
+      "cases_expected": 6,
+      "cases_executed": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 6,
+      "failure_details": [],
+      "error_details": []
+    },
+    {
+      "suite": "LOADING",
+      "cases_expected": 8,
+      "cases_executed": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 8,
+      "failure_details": [],
+      "error_details": []
+    }
+  ]
+}

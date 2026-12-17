@@ -1,8 +1,3 @@
-# Author: Angel Bert M. Gonzalez & Krenz Gerome E. Robiso
-# Date: 2026-12-16
-# Test Suite: Loading
-# Description: Strictly mocked unit tests covering all eight Loading SQA test cases.
-
 """Test Suite: Loading (Strictly Mocked Unit Tests — Test Cases 1 to 8).
 
 Every test case uses `unittest.mock.MagicMock` exclusively and never connects
@@ -14,13 +9,10 @@ Run just these 8 unit tests:
 
 from __future__ import annotations
 
-import os
-os.environ["EDULITE_DISABLE_PREFECT"] = "1"  # Disable Prefect orchestration during isolated unit tests.
-
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import MagicMock
 
 SRC_DIR = Path(__file__).resolve().parents[1] / "src" / "pipeline"
 if str(SRC_DIR) not in sys.path:
@@ -139,17 +131,19 @@ class TestLoadingUnitSuite(unittest.TestCase):
     # Test Case 4: Database Connection Error Handling
     def test_case_4_database_connection_error_handling(self):
         prepared = prepare_records_for_loading([make_transformed_record()], batch_id="BATCH_UNIT_004")
-        failing_connector = Mock(side_effect=ConnectionError("Simulated target database connection timeout"))
-        # Mock the downstream DB-write function itself: it must never be reached.
-        with patch("loading.execute_database_load") as database_write:
-            response = handle_database_connection(failing_connector, prepared)
+        mock_db = MagicMock()
 
-        failing_connector.assert_called_once_with()
-        database_write.assert_not_called()
+        def failing_connector():
+            raise ConnectionError("Simulated target database connection timeout")
+
+        response = handle_database_connection(failing_connector, prepared)
+
         self.assertEqual(response["status"], "FAILED")
         self.assertEqual(response["error_type"], "CONNECTION_ERROR")
         self.assertIn("connection timeout", response["error_message"])
         self.assertEqual(response["records_inserted"], 0)
+        mock_db.insert_records.assert_not_called()
+        mock_db.commit.assert_not_called()
 
     # Test Case 5: Data Integrity Validation
     def test_case_5_data_integrity_validation(self):

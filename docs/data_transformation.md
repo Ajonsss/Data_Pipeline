@@ -277,7 +277,7 @@ The Business Transformation Rules define how cleaned student, subject, assessmen
 | B-01 | `students._id`, `students.sectionId`, `students.grade`, `sections._id` | Match each student's `sectionId` with the corresponding section record. | Student-section relationship | Identifies the section and grade level associated with each student. |
 | B-02 | `students._id`, `subjects._id`, `assessments.subjectId` | Match assessments to their corresponding subjects and organize results by student and subject. | Student-subject assessment records | Ensures assessment results are associated with the correct student and subject. |
 | B-03 | `assessments.classSections`, `students.grade`, `students.sectionId` | If `classSections` is empty or null, treat the assessment as subject-wide. Otherwise, include it only when the student's grade and section match an assigned class section. | Applicable assessments | Ensures students are evaluated only using assessments intended for their class or section. |
-| B-04 | `assessmentScores.studentId`, `assessmentScores.assessmentId`, `assessmentScores.score` | Match scores using the combination of `studentId` and `assessmentId`. A missing score record is treated as zero. | Student assessment score lookup | Connects each student's score to the correct assessment. |
+| B-04 | `assessmentScores.studentId`, `assessmentScores.assessmentId`, `assessmentScores.score` | Match scores using the combination of `studentId` and `assessmentId`. A missing score record or blank score marks the assessment and its term grade as `INCOMPLETE` rather than defaulting to zero. | Student assessment score lookup | Connects each student's score to the correct assessment without fabricating zero scores for missing records. |
 | B-05 | `assessments.category`, `assessmentScores.score`, `assessments.totalItems` | Group all applicable assessments with the category `written_work`. Add their scores and HPS, then calculate `(Total WW Score / Total WW HPS) * 100`. | Written Work Percentage | Calculates the student's overall Written Work performance, supporting multiple assessments. |
 | B-06 | `assessments.category`, `assessmentScores.score`, `assessments.totalItems` | Group all applicable assessments with the category `performance_task`. Add their scores and HPS, then calculate `(Total PT Score / Total PT HPS) * 100`. | Performance Task Percentage | Calculates the student's overall Performance Task performance, supporting multiple assessments. |
 | B-07 | `assessments.category`, `assessments.sequence`, `assessmentScores.score`, `assessments.totalItems` | Identify the Summative Test assessments using sequence numbers 1 and 2. Calculate each percentage separately: `(Assessment Score / HPS) * 100`. | ST1 Percentage, ST2 Percentage | Calculates the two Summative Test results separately according to their sequence numbers. |
@@ -285,7 +285,7 @@ The Business Transformation Rules define how cleaned student, subject, assessmen
 | B-09 | Written Work Percentage, Performance Task Percentage, ST1 Percentage, ST2 Percentage, Term Examination Percentage | Multiply Written Work by 20%, Performance Task by 50%, and the Summative component by 30%. The Summative component is calculated as `(ST1 * 0.30) + (ST2 * 0.30) + (Term Exam * 0.40)`. | Weighted Assessment Scores | Applies the prescribed EduLITE grading weights to each assessment category. |
 | B-10 | Weighted Written Work, Weighted Performance Task, Weighted Summative Component | Add the three weighted scores: `WW Weighted + PT Weighted + Summative Weighted`. | Initial Grade | Produces the student's initial grade for a specific subject and academic term. |
 | B-11 | `assessments.term`, `assessments.subjectId`, `students._id` | Organize the assessment results by student, subject, and academic term (1, 2, and 3). | Student-Subject-Term Records | Keeps student performance results organized according to the academic grading period. |
-| B-12 | Required assessment records and calculated components | Check whether the required assessment components are available. Require one ST1, one ST2, and one Term Examination; mark the term incomplete when one is missing or more than one assessment matches a required sequence. | Term Grade Status | Identifies incomplete term-grade results requiring review or missing assessment information. |
+| B-12 | Required assessment records and calculated components | Check whether the required assessment components and learner scores are complete. Require one ST1, one ST2, and one Term Examination, and mark the term `INCOMPLETE` when a required summative assessment is missing, duplicated, or any applicable assessment has a missing/blank score. | Term Grade Status | Identifies incomplete term-grade results requiring manual review before loading. |
 
 ### 5.2 Filtering and Conditional Logic
 
@@ -318,9 +318,10 @@ Dimensional modeling belongs to Loading. Transformation produces JSON records ra
 The following rules govern grade availability, transmutation, and exclusions:
 
 1. **Missing Written Work or Performance Task assessments:** A category with no created applicable assessments is marked `NOT_APPLICABLE`, contributes zero to the Initial Grade, and does not redistribute its fixed weight. A missing required Summative assessment leaves the term incomplete.
-2. **Transmutation:** When `config/transmutation_table.json` supplies an official matching range, the Initial Grade is converted into a Term Grade. Otherwise, a computed Initial Grade has a `null` Term Grade with `AWAITING_TRANSMUTATION` status.
-3. **Final Grade:** The Final Grade is the average of all three transmuted Term Grades, rounded to a whole number using half-up rounding. Missing Term Grades leave the Final Grade pending.
-4. **Business exclusions:** Assessment applicability rules determine included assessments. Cancellation and other business-status exclusion fields are not part of the grading contract.
+2. **Missing or blank assessment scores:** When an applicable assessment exists but the learner has no recorded score (or the score was blank/rejected during Data Cleaning), the score is not defaulted to zero. The affected assessment component and term grade are marked `INCOMPLETE` (`initial_grade` and `term_grade` remain `null`), which triggers a `MANUAL_REVIEW` hold in Transformation Acceptance and Loading.
+3. **Transmutation:** When `config/transmutation_table.json` supplies an official matching range, the Initial Grade is converted into a Term Grade. Otherwise, a computed Initial Grade has a `null` Term Grade with `AWAITING_TRANSMUTATION` status.
+4. **Final Grade:** The Final Grade is the average of all three transmuted Term Grades, rounded to a whole number using half-up rounding. Missing Term Grades leave the Final Grade pending (`INCOMPLETE` or `AWAITING_TRANSMUTATION`).
+5. **Business exclusions:** Assessment applicability rules determine included assessments. Cancellation and other business-status exclusion fields are not part of the grading contract.
 
 
 
@@ -546,7 +547,7 @@ The calculation uses fixed component weights without redistributing weights betw
 
 When no Written Work or Performance Task assessments exist, that category contributes zero to the Initial Grade without redistributing its weight.
 
-If an assessment was created but the learner has no recorded score or the score is blank, the score contributes zero raw points while the assessment's HPS remains included.
+If an assessment was created but the learner has no recorded score or the score is blank, that assessment component and its term grade are marked `INCOMPLETE` (`initial_grade` and `term_grade` remain `null`, never defaulted to zero). Incomplete term results trigger a `MANUAL_REVIEW` hold in Transformation Acceptance and Loading until reviewed and approved.
 
 **Term Grade**
 
@@ -716,7 +717,7 @@ The following table describes the metadata fields recorded during the Transforma
 | `records_read` | Records the number of student-subject-term combinations processed by the transformation. | `144` |
 | `records_output` | Records the number of transformed term result records generated. | `144` |
 | `records_rejected` | Records the number of combinations excluded from transformation because of missing required identifiers. | `0` |
-| `rules_applied` | Tracks the number of times each transformation rule is applied or a calculation is performed. | `missing_score_defaulted_to_zero: 5` |
+| `rules_applied` | Tracks the number of times each transformation rule is applied or a calculation is performed. | `missing_score_marked_incomplete: 5` |
 | `validation_results` | Records the validation status, number of checks passed or failed, and individual validation results. | `SUCCESS`, 6 checks passed, 0 checks failed |
 | `error_message` | Stores the description of an error if the transformation process encounters a problem. | `null` |
 | `error_code` | Stores an identifier for the error encountered, if applicable. | `null` |
@@ -763,7 +764,7 @@ The log follows this structure:
   "records_output": 144,
   "records_rejected": 0,
   "rules_applied": {
-    "missing_score_defaulted_to_zero": 5,
+    "missing_score_marked_incomplete": 5,
     "category_percentage_calculation": 10,
     "written_work_weighted_calculation": 10
   },
@@ -1071,7 +1072,7 @@ When all conditions are met, the pipeline records an **APPROVED** decision and c
 
 ### 10.5 Manual Review
 
-A batch is assigned **MANUAL_REVIEW** when critical validation checks pass but one or more non-critical warnings are present, or when the rejection rate exceeds 1%.
+A batch is assigned **MANUAL_REVIEW** when critical validation checks pass but one or more non-critical warnings are present (including incomplete term results caused by missing/blank assessment scores or missing required summative assessments), or when the rejection rate exceeds 1%.
 
 The batch must not proceed to Load until an authorized ETL Developer or Data Engineer reviews the validation results, rejection details, and transformation output.
 
@@ -1155,7 +1156,7 @@ The following table identifies Transformation problems relevant to the EduLITE s
 | Duplicate assessment sequences | Multiple assessments have the same subject, term, category, and sequence number. | The transformation process may not be able to identify the correct assessment for summative calculations. | Check assessment sequence uniqueness and quarantine duplicate assessment definitions for review. |
 | Missing student-subject assignments | A student has an empty or missing `subjectIds` array. | The student's academic results may not be generated because no assigned subjects are available for processing. | Identify students without assigned subjects and record them in transformation exclusions or warning logs for review. |
 | Inconsistent assessment HPS | An assessment has a missing, zero, negative, or invalid `totalItems` value. | Assessment percentages cannot be calculated reliably because the total possible score is invalid. | Validate the HPS before calculating percentages and quarantine assessments with invalid total item values. |
-| Missing assessment scores | No score record exists for a student in an existing assessment. | Missing scores may be incorrectly interpreted as missing data, affecting the accuracy of category calculations. | Apply the established grading rule by treating a missing score as zero while retaining the assessment HPS as the denominator. |
+| Missing assessment scores | No score record exists for a student in an existing assessment, or the score is blank/rejected during cleaning. | The affected category percentage and term grade cannot be finalized without assuming an unrecorded score. | Mark the affected assessment component and term result as `INCOMPLETE` (`initial_grade` and `term_grade` remain `null`) and hold the batch for `MANUAL_REVIEW` during Acceptance and Loading rather than defaulting the score to zero. |
 | Transformation rerun produces inconsistent output | A previous batch is rerun without properly isolating its output files or records. | Results from different transformation runs may become mixed or overwritten, leading to inconsistent downstream data. | Use unique transformation run IDs and batch-specific output directories. Ensure reruns process the same source batch consistently. |
 | Late-arriving academic records | Student grades or assessment records are added or updated after the extraction batch has completed. | Newly available records may not appear in the current transformation results. | Reprocess an appropriate lookback window or manually trigger a new extraction and transformation run when updated source records become available. |
 | Unexpected source schema changes | MongoDB fields are renamed, removed, or changed to unexpected data types. | The transformation process may fail or produce incomplete results because expected fields are unavailable. | Validate required fields and data types before transformation. Stop processing affected records and log schema-related errors for investigation. |

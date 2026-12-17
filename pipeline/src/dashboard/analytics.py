@@ -10,6 +10,7 @@ from typing import Literal
 import pandas as pd
 
 GradeBasis = Literal["initial", "official"]
+ELEMENTARY_GRADES = (1, 2, 3, 4, 5, 6)
 
 REQUIRED_COLUMNS = {
     "student_id", "student_name", "grade_level", "section_id", "section_name",
@@ -20,7 +21,20 @@ REQUIRED_COLUMNS = {
 }
 
 
-def prepare_grade_data(raw: pd.DataFrame, basis: GradeBasis = "initial") -> pd.DataFrame:
+def count_excluded_non_elementary(raw: pd.DataFrame) -> int:
+    """Count current rows whose grade_level is outside Elementary Grades 1-6."""
+    if raw.empty or "grade_level" not in raw.columns:
+        return 0
+    current = raw.loc[raw["is_current"].eq(1)] if "is_current" in raw.columns else raw
+    grades = pd.to_numeric(current["grade_level"], errors="coerce")
+    return int((~grades.isin(ELEMENTARY_GRADES)).sum())
+
+
+def prepare_grade_data(
+    raw: pd.DataFrame,
+    basis: GradeBasis = "initial",
+    elementary_only: bool = True,
+) -> pd.DataFrame:
     """Add reporting columns from existing grades. Do not fill missing values."""
     if basis not in ("initial", "official"):
         raise ValueError("basis must be 'initial' or 'official'")
@@ -28,6 +42,10 @@ def prepare_grade_data(raw: pd.DataFrame, basis: GradeBasis = "initial") -> pd.D
     if missing:
         raise ValueError("Missing SQLite columns: " + ", ".join(sorted(missing)))
     result = raw.loc[raw["is_current"].eq(1)].copy()
+    result["grade_level"] = pd.to_numeric(result["grade_level"], errors="coerce")
+    if elementary_only:
+        result = result.loc[result["grade_level"].isin(ELEMENTARY_GRADES)].copy()
+    result["grade_level"] = result["grade_level"].astype("Int64")
     result["term"] = pd.to_numeric(result["term"], errors="coerce")
     result["student_display"] = result["student_name"].fillna("").astype(str).str.strip()
     result["student_display"] = result["student_display"].mask(result["student_display"].eq(""), result["student_id"].astype(str))
@@ -53,7 +71,7 @@ def classify_student_subjects(
 ) -> pd.DataFrame:
     """One row per student+subject, with complete-term coverage required.
 
-    Missing rows and pending grades yield INSUFFICIENT_DATA. A recorded grade of
+    Missing rows and pending grades yield "Insufficient data". A recorded grade of
     zero is included. This rule-based screen is *not* an ML risk prediction.
     """
     if not 0 <= at_risk_below < enrichment_at_or_above <= 100:

@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 import os
 import time
 import uuid
@@ -352,7 +353,8 @@ def parse_number(value):
             return None
 
     try:
-        return float(value)
+        parsed = float(value)
+        return parsed if math.isfinite(parsed) else None
 
     except (TypeError, ValueError):
         return None
@@ -741,8 +743,8 @@ def get_student_assessment_score(
     """
     Retrieve and validate a student's assessment score.
 
-    Missing score records and blank score values are treated
-    as zero. HPS remains included in the calculation.
+    Missing score records and blank score values mark the
+    assessment and its term grade as INCOMPLETE (never defaulted to zero).
     """
 
     student_id = mongo_id(
@@ -760,9 +762,9 @@ def get_student_assessment_score(
 
     if not records:
 
-        rules_applied["missing_score_defaulted_to_zero"] += 1
+        rules_applied["missing_score_marked_incomplete"] += 1
 
-        return 0, "COMPLETE"
+        return None, "INCOMPLETE"
 
     if len(records) > 1:
 
@@ -821,15 +823,15 @@ def get_student_assessment_score(
 
     raw_score = record.get("score")
 
-    # Missing or blank learner score is treated as zero.
+    # Missing or blank learner score marks the assessment as INCOMPLETE.
     if raw_score is None or (
         isinstance(raw_score, str)
         and raw_score.strip() == ""
     ):
 
-        rules_applied["blank_score_defaulted_to_zero"] += 1
+        rules_applied["blank_score_marked_incomplete"] += 1
 
-        return 0, "COMPLETE"
+        return None, "INCOMPLETE"
 
     score = parse_number(raw_score)
 
@@ -1907,11 +1909,11 @@ def transform_data():
             "missing_final_grades": sum(
                 row.get("final_grade") is None for row in student_results
             ),
-            "missing_score_defaulted_to_zero": rules_applied.get(
-                "missing_score_defaulted_to_zero", 0
+            "missing_score_marked_incomplete": rules_applied.get(
+                "missing_score_marked_incomplete", 0
             ),
-            "blank_score_defaulted_to_zero": rules_applied.get(
-                "blank_score_defaulted_to_zero", 0
+            "blank_score_marked_incomplete": rules_applied.get(
+                "blank_score_marked_incomplete", 0
             ),
         }
         metadata["quality_summary"] = quality_summary
@@ -1942,12 +1944,12 @@ def transform_data():
             f"{quality_summary['missing_final_grades']}", flush=True
         )
         print(
-            "  Missing score lookups defaulted to zero (grading events): "
-            f"{quality_summary['missing_score_defaulted_to_zero']}", flush=True
+            "  Missing score lookups marked incomplete (grading events): "
+            f"{quality_summary['missing_score_marked_incomplete']}", flush=True
         )
         print(
-            "  Blank scores defaulted to zero (grading events): "
-            f"{quality_summary['blank_score_defaulted_to_zero']}", flush=True
+            "  Blank scores marked incomplete (grading events): "
+            f"{quality_summary['blank_score_marked_incomplete']}", flush=True
         )
         print(
             f"  Student-term combinations: read={metadata['records_read']}, "

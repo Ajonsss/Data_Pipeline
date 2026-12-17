@@ -1,17 +1,20 @@
 import argparse
 import hashlib
 import json
+import math
 import os
+import re
 import shutil
 import sys
 import tempfile
 import time
 import uuid
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
-from bson import json_util
+from bson import ObjectId, json_util
+from bson.errors import BSONError
 
 def _fallback_decorator(*d_args, **d_kwargs):
     def wrap(func):
@@ -59,9 +62,38 @@ REQUIRED_IDENTIFIERS = {
 COLLECTIONS = list(REQUIRED_FIELDS)
 
 
+DATE_LIKE_ID_PATTERN = re.compile(
+    r"^(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T\s]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?"
+    r"|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})$"
+)
+
+
 def missing_value(value):
     """Treat missing, null, and blank strings as missing required values."""
     return value is None or (isinstance(value, str) and not value.strip())
+
+
+def is_valid_identifier(value):
+    """Reject inconsistent identifier values such as dates, booleans, lists, or dicts."""
+    if missing_value(value):
+        return False
+    if isinstance(value, (bool, datetime, date, list, set, tuple)):
+        return False
+    if isinstance(value, ObjectId):
+        return True
+    if isinstance(value, dict):
+        # Allow Extended JSON ObjectId dicts like {"$oid": "..."} only.
+        return set(value.keys()) == {"$oid"} and isinstance(value.get("$oid"), str) and bool(value["$oid"].strip())
+    if isinstance(value, int):
+        return True
+    if isinstance(value, float):
+        return False
+    if isinstance(value, str):
+        text = value.strip()
+        if DATE_LIKE_ID_PATTERN.match(text):
+            return False
+        return True
+    return False
 
 
 def format_field_counts(field_counts):
@@ -111,15 +143,17 @@ def write_log(metadata):
 
 
 def validate_records(collection_name, records):
-    """Check required fields, identifiers, duplicate IDs, and record structure."""
+    """Check required fields, identifiers, identifier consistency, duplicate IDs, and record structure."""
     missing_field_count = 0
     missing_identifier_count = 0
+    invalid_identifier_count = 0
     duplicate_id_count = 0
     invalid_structure_count = 0
     invalid_record_count = 0
     missing_required_records = 0
     missing_fields_by_name = Counter()
     missing_identifiers_by_name = Counter()
+    invalid_identifiers_by_name = Counter()
     seen_ids = set()
 
     for record in records:
@@ -142,13 +176,20 @@ def validate_records(collection_name, records):
                 missing_identifier_count += 1
                 missing_identifiers_by_name[field] += 1
                 invalid = True
+            elif not is_valid_identifier(record.get(field)):
+                invalid_identifier_count += 1
+                invalid_identifiers_by_name[field] += 1
+                invalid = True
 
         if has_missing_required:
             missing_required_records += 1
 
         record_id = record.get("_id")
-        if record_id is not None:
-            normalized_id = json_util.dumps(record_id)
+        if not missing_value(record_id):
+            try:
+                normalized_id = json_util.dumps(record_id)
+            except TypeError:
+                normalized_id = repr(record_id)
             if normalized_id in seen_ids:
                 duplicate_id_count += 1
                 invalid = True
@@ -161,16 +202,119 @@ def validate_records(collection_name, records):
     return {
         "required_fields_present": missing_field_count == 0,
         "required_identifiers_present": missing_identifier_count == 0,
+        "identifiers_consistent": invalid_identifier_count == 0,
         "primary_key_unique": duplicate_id_count == 0,
         "record_structure_valid": invalid_structure_count == 0,
         "missing_field_count": missing_field_count,
         "missing_identifier_count": missing_identifier_count,
+        "invalid_identifier_count": invalid_identifier_count,
         "duplicate_id_count": duplicate_id_count,
         "invalid_structure_count": invalid_structure_count,
         "invalid_record_count": invalid_record_count,
         "missing_required_records_count": missing_required_records,
         "missing_required_fields_by_name": dict(sorted(missing_fields_by_name.items())),
         "missing_identifier_fields_by_name": dict(sorted(missing_identifiers_by_name.items())),
+        "invalid_identifier_fields_by_name": dict(sorted(invalid_identifiers_by_name.items())),
+    }
+
+
+def evaluate_extraction_records(collection_name, records, require_records=True):
+    """Validate an in-memory collection without mutating original record values.
+
+    Returns a structured dict suitable for both pipeline checks and unit tests.
+    """
+    if collection_name not in REQUIRED_FIELDS:
+        return {
+            "collection": collection_name,
+            "status": "FAILED",
+            "records": [],
+            "records_read": 0,
+            "records_rejected": 0,
+            "empty_source": False,
+            "validation_results": {},
+            "error_type": "VALIDATION_ERROR",
+            "error_message": f"Unknown collection: {collection_name}",
+        }
+
+    if not isinstance(records, list):
+        return {
+            "collection": collection_name,
+            "status": "FAILED",
+            "records": [],
+            "records_read": 0,
+            "records_rejected": 0,
+            "empty_source": False,
+            "validation_results": {"record_structure_valid": False},
+            "error_type": "VALIDATION_ERROR",
+            "error_message": f"{collection_name} source must be a list of records.",
+        }
+
+    total = len(records)
+    if require_records and total == 0:
+        return {
+            "collection": collection_name,
+            "status": "FAILED",
+            "records": [],
+            "records_read": 0,
+            "records_rejected": 0,
+            "empty_source": True,
+            "validation_results": {"empty_source": True},
+            "error_type": "EMPTY_SOURCE",
+            "error_message": f"Empty source: {collection_name} contains 0 records, but records are required.",
+        }
+
+    validation = validate_records(collection_name, records)
+    bad = validation["invalid_record_count"]
+    passed = collection_passes_threshold(collection_name, bad, total)
+    rate = rejection_rate_percent(bad, total)
+    threshold = COLLECTION_THRESHOLDS_PERCENT[collection_name]
+    validation["empty_source"] = total == 0
+    validation["rejection_rate_percent"] = rate
+    validation["rejection_threshold_percent"] = threshold
+    validation["rejection_rate_within_threshold"] = passed
+
+    if passed:
+        return {
+            "collection": collection_name,
+            "status": "SUCCESS",
+            "records": records,
+            "records_read": total,
+            "records_rejected": bad,
+            "empty_source": total == 0,
+            "validation_results": validation,
+            "error_type": None,
+            "error_message": None,
+        }
+
+    if validation["invalid_identifier_count"] > 0:
+        error_type = "VALIDATION_ERROR"
+        error_message = (
+            f"Validation error: {collection_name} contains inconsistent identifier values "
+            f"({format_field_counts(validation['invalid_identifier_fields_by_name'])})."
+        )
+    elif validation["missing_field_count"] > 0 or validation["missing_identifier_count"] > 0:
+        error_type = "COMPLETENESS_ERROR"
+        error_message = (
+            f"Completeness error: {collection_name} has {bad} invalid record(s) ({rate}%), "
+            f"exceeding its {threshold}% missing-value/rejection threshold."
+        )
+    else:
+        error_type = "VALIDATION_ERROR"
+        error_message = (
+            f"Validation error: {collection_name} has {bad} invalid record(s) ({rate}%), "
+            f"exceeding its {threshold}% rejection threshold."
+        )
+
+    return {
+        "collection": collection_name,
+        "status": "FAILED",
+        "records": [],
+        "records_read": total,
+        "records_rejected": bad,
+        "empty_source": False,
+        "validation_results": validation,
+        "error_type": error_type,
+        "error_message": error_message,
     }
 
 
@@ -207,6 +351,11 @@ def extract_collection(collection_name, run_id):
         records = json_util.loads(raw_bytes.decode("utf-8"))
         if not isinstance(records, list):
             raise ValueError(f"{collection_name}.json must contain a JSON array.")
+        if len(records) == 0:
+            metadata["validation_results"]["empty_source"] = True
+            raise ValueError(
+                f"Empty source: {collection_name}.json contains 0 records, but records are required."
+            )
 
         metadata["records_read"] = len(records)
         # Raw JSON files remain untouched. This reflects their source count.
@@ -214,6 +363,7 @@ def extract_collection(collection_name, run_id):
         validation = validate_records(collection_name, records)
         metadata["validation_results"] = {
             **validation,
+            "empty_source": False,
             "record_counts_match": True,
             "output_file_exists": True,
             "extraction_completed": True,
@@ -221,7 +371,7 @@ def extract_collection(collection_name, run_id):
         }
         metadata["records_rejected"] = validation["invalid_record_count"]
 
-    except (OSError, ValueError, UnicodeError) as error:
+    except (OSError, ValueError, UnicodeError, BSONError) as error:
         # A missing/unreadable file, malformed JSON, or non-array top-level
         # structure is a hard failure regardless of the rejection percentage.
         metadata["error_message"] = str(error)
@@ -586,7 +736,9 @@ def extraction_flow():
     """Keep Prefect's Failed state without throwing on expected invalid data."""
     passed = validate_local_json()
     if not passed:
-        return Failed(message="Raw JSON validation failed; handover blocked.")
+        if Failed is not None:
+            return Failed(message="Raw JSON validation failed; handover blocked.")
+        return "FAILED"
     return "SUCCESS"
 
 
@@ -611,7 +763,7 @@ def main():
         )
         return 0
 
-    if args.local:
+    if args.local or Failed is None:
         passed = validate_local_json()
     else:
         # Prefect reports FAILED on invalid input. return_state=True prevents

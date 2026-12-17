@@ -1,23 +1,35 @@
-"""EduLITE Assessment Analytics — auto-generated Streamlit SQLite dashboard.
+"""EduLITE Elementary Assessment Analytics (Grades 1-6) — Streamlit SQLite dashboard.
 
-Run from the repository root:
-    uv run streamlit run src/dashboard/app.py
+Run from the pipeline directory:
+    uv run --no-sync streamlit run src/dashboard/app.py
 
 The app never writes to the ETL database. It only displays approved/current
-fact_term_grades already committed by Stage 3 Loading.
+Elementary (Grades 1-6) fact_term_grades already committed by Stage 3 Loading.
 """
 from __future__ import annotations
 
 import os
 import sqlite3
+import sys
 from contextlib import closing
 from pathlib import Path
+from urllib.parse import quote
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from analytics import classify_student_subjects, prepare_grade_data, summary_metrics
+DASHBOARD_DIR = Path(__file__).resolve().parent
+if str(DASHBOARD_DIR) not in sys.path:
+    sys.path.insert(0, str(DASHBOARD_DIR))
+
+from analytics import (  # noqa: E402
+    ELEMENTARY_GRADES,
+    classify_student_subjects,
+    count_excluded_non_elementary,
+    prepare_grade_data,
+    summary_metrics,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = ROOT / "data" / "warehouse" / "edulite_analytics.sqlite"
@@ -56,7 +68,7 @@ def read_warehouse(path_string: str, file_mtime_ns: int, file_size: int):
     _ = (file_mtime_ns, file_size)
     db_path = Path(path_string)
     # SQLite URI 'mode=ro' prevents accidental database creation/modification.
-    uri = f"file:{db_path.as_posix()}?mode=ro"
+    uri = f"file:{quote(db_path.as_posix(), safe='/:')}?mode=ro"
     with closing(sqlite3.connect(uri, uri=True, timeout=10)) as conn:
         conn.execute("PRAGMA query_only=ON")
         present = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -81,15 +93,9 @@ def formatted_grade(value):
     return "—" if value is None or pd.isna(value) else f"{value:.2f}"
 
 
-def make_chart_data(grp, key, name):
-    result = grp.groupby(key, as_index=False).agg(average_grade=("report_grade", "mean"),
-                                                  completed=("report_grade", "count"))
-    return result.rename(columns={key: name})
-
-
-st.markdown('<div class="edulite-eyebrow">EDULITE · ASSESSMENT ANALYTICS</div>', unsafe_allow_html=True)
-st.title("Academic Performance Dashboard")
-st.markdown('<div class="edulite-subtitle">Student performance · Subject analysis · At-risk and enrichment screening</div>', unsafe_allow_html=True)
+st.markdown('<div class="edulite-eyebrow">EDULITE · ELEMENTARY ASSESSMENT ANALYTICS (GRADES 1–6)</div>', unsafe_allow_html=True)
+st.title("Academic Performance Dashboard (Grades 1–6)")
+st.markdown('<div class="edulite-subtitle">Elementary student performance · Subject analysis · At-risk and enrichment screening</div>', unsafe_allow_html=True)
 
 st.sidebar.header("Dashboard settings")
 chosen_db = st.sidebar.text_input("SQLite warehouse", value=os.environ.get("EDULITE_DB_PATH", str(DEFAULT_DB)),
@@ -119,14 +125,30 @@ basis_choice = st.sidebar.radio("Grade used for reporting", ["Initial Grade", "O
                                 help="Initial Grade is a computed 0–100 result. Official Term Grade requires completed transmutation.")
 basis = "initial" if basis_choice == "Initial Grade" else "official"
 try:
-    data = prepare_grade_data(raw, basis)
+    excluded_non_elementary = count_excluded_non_elementary(raw)
+    data = prepare_grade_data(raw, basis, elementary_only=True)
 except ValueError as exc:
     st.error(f"The warehouse schema does not match EduLITE: {exc}")
     st.stop()
 
-st.sidebar.subheader("Filters")
-grade_levels = sorted(data["grade_level"].dropna().unique().tolist())
-selected_levels = st.sidebar.multiselect("Grade level", grade_levels, default=grade_levels)
+if excluded_non_elementary:
+    st.info(
+        f"Excluded {excluded_non_elementary:,} non-elementary record(s) outside Grades 1–6 "
+        "from this Elementary dashboard view."
+    )
+
+if data.empty:
+    st.warning("No Elementary (Grades 1–6) records found in the selected SQLite warehouse. Re-run the ETL with Grades 1–6 student data.")
+    st.stop()
+
+st.sidebar.subheader("Filters (Grades 1–6)")
+grade_levels = [int(g) for g in sorted(data["grade_level"].dropna().unique().tolist()) if int(g) in ELEMENTARY_GRADES]
+selected_levels = st.sidebar.multiselect(
+    "Grade level (Grades 1–6)",
+    grade_levels,
+    default=grade_levels,
+    format_func=lambda g: f"Grade {int(g)}",
+)
 section_labels = dict(zip(data["section_id"].astype(str), data["section_display"].astype(str)))
 sections = sorted(data["section_id"].dropna().astype(str).unique().tolist(), key=lambda k: section_labels[k])
 selected_sections = st.sidebar.multiselect("Section", sections, default=sections,
@@ -206,6 +228,27 @@ with student_tab:
             fig.update_xaxes(dtick=1)
             show_chart(fig, key="grade_term_trend")
 
+    st.markdown("**Average by Elementary Grade Level (Grades 1–6)**")
+    if complete.empty:
+        st.info("No completed grades are available for grade-level comparison.")
+    else:
+        by_grade = (
+            complete.groupby("grade_level", as_index=False)
+            .agg(average_grade=("report_grade", "mean"), completed=("report_grade", "count"))
+            .sort_values("grade_level")
+        )
+        by_grade["grade_label"] = by_grade["grade_level"].map(lambda g: f"Grade {int(g)}")
+        fig = px.bar(
+            by_grade,
+            x="grade_label",
+            y="average_grade",
+            hover_data=["completed"],
+            labels={"grade_label": "Grade Level", "average_grade": f"Average {basis_choice}"},
+            color_discrete_sequence=["#3975ad"],
+        )
+        fig.update_yaxes(range=[0, 100])
+        show_chart(fig, key="grade_level_bar")
+
     st.markdown("**Individual student report**")
     people = (selected[["student_id", "student_display"]]
               .drop_duplicates().sort_values(["student_display", "student_id"]))
@@ -222,7 +265,12 @@ with student_tab:
         "initial_grade": "Initial Grade", "term_grade": "Official Term Grade", "status": "Assessment status",
         "term_grade_status": "Official grade status", "report_status": "Selected grade status",
     }), hide_index=True, use_container_width=True)
-    st.caption("A recorded score of 0 remains 0. Missing/null or incomplete grades are shown as blank or pending, never converted to zero.")
+    st.caption(
+        "Grading rules: (1) Missing or blank assessment scores mark the term grade as INCOMPLETE / PENDING "
+        "during Transformation rather than defaulting to 0. (2) Incomplete/pending term grades stay blank, "
+        "require manual review before loading, and are screened as 'Insufficient data'. "
+        "(3) Students missing a required grade level are rejected during Data Cleaning."
+    )
 
 with subject_tab:
     st.subheader("Subject Performance Analysis")
@@ -244,19 +292,23 @@ with subject_tab:
             show_chart(fig, key="subject_bar")
     with right:
         st.markdown("**Completed versus incomplete term records**")
-        completeness = selected.groupby(["subject_display", "report_status"]).size().reset_index(name="records")
+        completeness = (
+            selected.groupby(["subject_id", "subject_display", "report_status"])
+            .size()
+            .reset_index(name="records")
+        )
         fig = px.bar(completeness, x="subject_display", y="records", color="report_status", barmode="stack",
                      color_discrete_map=PALETTE,
                      labels={"subject_display":"Subject", "records":"Term records", "report_status":"Status"})
         show_chart(fig, key="subject_completeness")
 
     st.markdown("**Subject performance by term**")
-    pivot = selected.pivot_table(index="subject_display", columns="term", values="report_grade", aggfunc="mean")
+    pivot = selected.pivot_table(index=["subject_id", "subject_display"], columns="term", values="report_grade", aggfunc="mean")
     if pivot.empty:
         st.info("No completed term grades available for the selected subjects.")
     else:
         pivot.columns = [f"Term {int(term)} avg" for term in pivot.columns]
-        st.dataframe(pivot.reset_index().rename(columns={"subject_display": "Subject"}).round(2),
+        st.dataframe(pivot.reset_index().drop(columns=["subject_id"]).rename(columns={"subject_display": "Subject"}).round(2),
                      hide_index=True, use_container_width=True)
     st.markdown("**Subject summary**")
     by_subject["completion_rate"] = (by_subject["completed"] / by_subject["total"] * 100).round(1)

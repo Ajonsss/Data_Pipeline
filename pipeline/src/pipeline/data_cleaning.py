@@ -174,19 +174,20 @@ def clean_collection(table, records):
         identifier = record.get("_id")
         identifier_key = value_text(identifier)
 
-        # C-02: keep the first record for each non-missing _id.
+        # C-02: keep the first valid record for each non-missing _id.
         if identifier is not None and identifier_key:
             if identifier_key in seen_ids:
                 reasons.append(
                     "C-02: Duplicate _id; first occurrence is retained"
                 )
-            else:
-                seen_ids.add(identifier_key)
 
         if reasons:
             log_rejection(table, index, original, reasons)
             rejected_count += 1
             continue
+
+        if identifier is not None and identifier_key:
+            seen_ids.add(identifier_key)
 
         cleaned.append(record)
 

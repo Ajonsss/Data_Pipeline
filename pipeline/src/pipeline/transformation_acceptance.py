@@ -424,11 +424,9 @@ def evaluate_acceptance(summary, output_checks, separate_validation):
         )
 
     checks = validation.get("checks")
-
-    if not isinstance(checks, dict):
-        raise ValueError(
-            "Transformation validation checks are missing or invalid."
-        )
+    checks_missing = not isinstance(checks, dict)
+    if checks_missing:
+        checks = {}
 
     records_read = validate_record_count(
         summary.get("records_read"),
@@ -533,6 +531,11 @@ def evaluate_acceptance(summary, output_checks, separate_validation):
     # 3. Individual Validation Checks
     # --------------------------------------------------------
 
+    if checks_missing:
+        critical_failures.append(
+            "Transformation validation checks are missing or invalid."
+        )
+
     for check_name, passed in checks.items():
 
         if passed is not True:
@@ -542,27 +545,29 @@ def evaluate_acceptance(summary, output_checks, separate_validation):
             )
 
     # --------------------------------------------------------
-    # 3A. Separate Transformation Validation Stage
+    # 4. Required Output Files (check before separate validation)
     # --------------------------------------------------------
 
-    separate_critical, separate_warnings = evaluate_separate_validation(
-        separate_validation, output_checks
-    )
-    critical_failures.extend(separate_critical)
-    warnings.extend(separate_warnings)
-
-    # --------------------------------------------------------
-    # 4. Required Output Files
-    # --------------------------------------------------------
-
+    all_outputs_valid = True
     for file_name, result in output_checks.items():
 
         if result["status"] != "PASS":
-
+            all_outputs_valid = False
             critical_failures.append(
                 f"Required output file is missing, unreadable, "
                 f"or invalid: {file_name}"
             )
+
+    # --------------------------------------------------------
+    # 3A. Separate Transformation Validation Stage
+    # --------------------------------------------------------
+
+    if all_outputs_valid:
+        separate_critical, separate_warnings = evaluate_separate_validation(
+            separate_validation, output_checks
+        )
+        critical_failures.extend(separate_critical)
+        warnings.extend(separate_warnings)
 
     # --------------------------------------------------------
     # 5. Record Counts and Reconciliation

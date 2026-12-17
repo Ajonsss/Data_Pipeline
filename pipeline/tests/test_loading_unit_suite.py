@@ -131,19 +131,18 @@ class TestLoadingUnitSuite(unittest.TestCase):
     # Test Case 4: Database Connection Error Handling
     def test_case_4_database_connection_error_handling(self):
         prepared = prepare_records_for_loading([make_transformed_record()], batch_id="BATCH_UNIT_004")
-        mock_db = MagicMock()
 
         def failing_connector():
             raise ConnectionError("Simulated target database connection timeout")
 
-        response = handle_database_connection(failing_connector, prepared)
+        with unittest.mock.patch("loading.execute_database_load") as mock_execute_load:
+            response = handle_database_connection(failing_connector, prepared)
 
         self.assertEqual(response["status"], "FAILED")
         self.assertEqual(response["error_type"], "CONNECTION_ERROR")
         self.assertIn("connection timeout", response["error_message"])
         self.assertEqual(response["records_inserted"], 0)
-        mock_db.insert_records.assert_not_called()
-        mock_db.commit.assert_not_called()
+        mock_execute_load.assert_not_called()
 
     # Test Case 5: Data Integrity Validation
     def test_case_5_data_integrity_validation(self):
